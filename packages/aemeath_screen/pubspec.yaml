@@ -1,0 +1,19 @@
+name: aemeath_screen
+description: Real-time display metrics and orientation monitoring for Aemeath Pet.
+version: 1.0.0
+publish_to: 'none'
+
+environment:
+  sdk: '>=3.3.0 <4.0.0'
+  flutter: '>=3.3.0'
+
+dependencies:
+  flutter:
+    sdk: flutter
+
+flutter:
+  plugin:
+    platforms:
+      android:
+        package: com.neolee.aemeath_screen
+        pluginClass: AemeathScreenPlugin
