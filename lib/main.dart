@@ -12,6 +12,7 @@ import 'l10n/app_localizations.dart';
 
 import 'l10n/locale_utils.dart';
 import 'models/app_settings.dart';
+import 'models/pet_character.dart';
 import 'platform/android_overlay_launcher.dart';
 import 'platform/desktop_startup.dart';
 import 'platform/desktop_window_service.dart';
@@ -217,17 +218,11 @@ class PetStage extends StatefulWidget {
 
 class _PetStageState extends State<PetStage> {
   AppSettings get settings => widget.controller.value;
+  PetCharacter get character => settings.character;
   static const int _minMoveDurationMs = 60;
   final Random _random = Random();
 
-  final List<String> idleGifs = const [
-    'assets/idle1.gif',
-    'assets/idle2.gif',
-    'assets/idle3.gif',
-    'assets/idle4.gif',
-  ];
-
-  String currentGif = 'assets/idle1.gif';
+  late String currentGif;
   Timer? idleTimer;
   Timer? roamTimer;
   int _moveGeneration = 0;
@@ -252,6 +247,7 @@ class _PetStageState extends State<PetStage> {
   @override
   void initState() {
     super.initState();
+    currentGif = character.idle1;
     _startIdleLoop();
     _initRoamLoop();
     _startOverlayListener();
@@ -285,6 +281,7 @@ class _PetStageState extends State<PetStage> {
       final current = widget.controller.value;
       final mobileSpeed = (message['mobileRoamSpeed'] as num?)?.toDouble();
       final overlayScale = (message['androidOverlayScale'] as num?)?.toDouble();
+      final characterId = message['characterId'];
       final showDebug = _parseBool(message['showOverlayDebug']);
       final clickThrough = _parseBool(message['clickThrough']);
       final screenWidth = (message['screenWidth'] as num?)?.toDouble();
@@ -315,6 +312,9 @@ class _PetStageState extends State<PetStage> {
         androidOverlayScale: overlayScale ?? current.androidOverlayScale,
         showOverlayDebug: showDebug ?? current.showOverlayDebug,
         clickThrough: clickThrough ?? current.clickThrough,
+        characterId: characterId is String
+            ? PetCharacter.byId(characterId).id
+            : current.characterId,
       );
       if (!hasNativeScreenMetrics &&
           screenWidth != null &&
@@ -462,6 +462,14 @@ class _PetStageState extends State<PetStage> {
       await MultiWindowManager.current.setMaximumSize(size);
     }
 
+    if (previous.characterId != current.characterId) {
+      _moveGeneration += 1;
+      isMoving = false;
+      if (!isDragging) {
+        currentGif = current.character.idle1;
+      }
+    }
+
     // Android overlay size is applied from the overlay process on Apply.
 
     if (!mounted) return;
@@ -497,7 +505,8 @@ class _PetStageState extends State<PetStage> {
     idleTimer = Timer.periodic(const Duration(seconds: 4), (_) {
       if (isDragging || isMoving) return;
       if (!mounted) return;
-      final next = idleGifs[_random.nextInt(idleGifs.length)];
+      final idles = character.idleGifs;
+      final next = idles[_random.nextInt(idles.length)];
       setState(() {
         currentGif = next;
       });
@@ -514,7 +523,7 @@ class _PetStageState extends State<PetStage> {
   void _onPanStart(DragStartDetails details) {
     _stopRoam(resetGif: false);
     isDragging = true;
-    _setGif('assets/drag.gif');
+    _setGif(character.dragAsset);
     if (Platform.isWindows || Platform.isMacOS) {
       MultiWindowManager.current.startDragging();
     }
@@ -530,7 +539,7 @@ class _PetStageState extends State<PetStage> {
 
   void _onPanEnd(DragEndDetails details) {
     isDragging = false;
-    _setGif('assets/idle1.gif');
+    _setGif(character.idle1);
   }
 
   void _onMoveTap() {
@@ -560,23 +569,24 @@ class _PetStageState extends State<PetStage> {
     if (!mounted || isDragging) return;
     setState(() {
       isMoving = true;
-      currentGif = 'assets/move.gif';
+      currentGif = character.moveAsset;
       faceLeft = next.dx < start.dx;
     });
-    await _animateWindowTo(next, speedPxPerSec: settings.desktopRoamSpeed);
-    if (!mounted || isDragging) return;
+    final completed =
+        await _animateWindowTo(next, speedPxPerSec: settings.desktopRoamSpeed);
+    if (!mounted || isDragging || !completed) return;
     setState(() {
       isMoving = false;
-      currentGif = 'assets/idle1.gif';
+      currentGif = character.idle1;
     });
   }
 
-  Future<void> _animateWindowTo(
+  Future<bool> _animateWindowTo(
     Offset target, {
     required double speedPxPerSec,
   }) async {
     final start = await MultiWindowManager.current.getPosition();
-    await _animateTo(
+    return _animateTo(
       start,
       target,
       speedPxPerSec: speedPxPerSec,
@@ -604,17 +614,25 @@ class _PetStageState extends State<PetStage> {
     final start = Offset(current.x, current.y);
     setState(() {
       isMoving = true;
-      currentGif = 'assets/move.gif';
+      currentGif = character.moveAsset;
       faceLeft = next.dx < start.dx;
       overlayPosition = start;
     });
 
-    await _animateOverlayTo(start, next,
-        speedPxPerSec: settings.mobileRoamSpeed);
-    if (!mounted || isDragging || overlayOrientation != orientation) return;
+    final completed = await _animateOverlayTo(
+      start,
+      next,
+      speedPxPerSec: settings.mobileRoamSpeed,
+    );
+    if (!mounted ||
+        isDragging ||
+        overlayOrientation != orientation ||
+        !completed) {
+      return;
+    }
     setState(() {
       isMoving = false;
-      currentGif = 'assets/idle1.gif';
+      currentGif = character.idle1;
       overlayPosition = next;
     });
     _rememberAndroidPosition(orientation, next);
@@ -685,12 +703,12 @@ class _PetStageState extends State<PetStage> {
     return null;
   }
 
-  Future<void> _animateOverlayTo(
+  Future<bool> _animateOverlayTo(
     Offset start,
     Offset target, {
     required double speedPxPerSec,
-  }) async {
-    await _animateTo(
+  }) {
+    return _animateTo(
       start,
       target,
       speedPxPerSec: speedPxPerSec,
@@ -707,7 +725,7 @@ class _PetStageState extends State<PetStage> {
     );
   }
 
-  Future<void> _animateTo(
+  Future<bool> _animateTo(
     Offset start,
     Offset target, {
     required double speedPxPerSec,
@@ -725,7 +743,9 @@ class _PetStageState extends State<PetStage> {
 
     for (var tick = 1; tick <= steps; tick += 1) {
       await Future<void>.delayed(frame);
-      if (!mounted || isDragging || generation != _moveGeneration) return;
+      if (!mounted || isDragging || generation != _moveGeneration) {
+        return false;
+      }
       final t = tick / steps;
       final eased = Curves.easeInOut.transform(t);
       final position = Offset(
@@ -733,9 +753,10 @@ class _PetStageState extends State<PetStage> {
         start.dy + (target.dy - start.dy) * eased,
       );
       await move(position);
-      if (!mounted || generation != _moveGeneration) return;
+      if (!mounted || generation != _moveGeneration) return false;
       onMoved?.call(position);
     }
+    return true;
   }
 
   void _stopRoam({bool resetGif = true}) {
@@ -744,7 +765,7 @@ class _PetStageState extends State<PetStage> {
       setState(() {
         isMoving = false;
         if (resetGif) {
-          currentGif = 'assets/idle1.gif';
+          currentGif = character.idle1;
         }
       });
     }
@@ -768,10 +789,13 @@ class _PetStageState extends State<PetStage> {
         child: Transform(
           alignment: Alignment.center,
           transform: Matrix4.diagonal3Values(faceLeft ? -1 : 1, 1, 1),
-          child: Image.asset(
-            currentGif,
-            fit: BoxFit.contain,
-            gaplessPlayback: true,
+          child: Transform.scale(
+            scale: character.visualScale,
+            child: Image.asset(
+              currentGif,
+              fit: BoxFit.contain,
+              gaplessPlayback: true,
+            ),
           ),
         ),
       ),

@@ -116,11 +116,17 @@ abstract class AppLocalizations {
   /// **'Aemeath Settings'**
   String get appTitleSettings;
 
-  /// No description provided for @sectionAemeathSize.
+  /// No description provided for @sectionCharacter.
   ///
   /// In en, this message translates to:
-  /// **'Aemeath Size'**
-  String get sectionAemeathSize;
+  /// **'Character'**
+  String get sectionCharacter;
+
+  /// No description provided for @sectionPetSize.
+  ///
+  /// In en, this message translates to:
+  /// **'Pet Size'**
+  String get sectionPetSize;
 
   /// No description provided for @sectionRoamSpeed.
   ///

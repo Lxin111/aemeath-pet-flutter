@@ -5,8 +5,10 @@ import 'package:package_info_plus/package_info_plus.dart';
 
 import '../l10n/app_localizations.dart';
 import '../models/app_settings.dart';
+import '../models/pet_character.dart';
 import '../services/update_checker.dart';
 import '../services/update_prompt.dart';
+import 'character_picker.dart';
 
 final Future<String> _versionLabelFuture = PackageInfo.fromPlatform()
     .then((info) => 'v${info.version}')
@@ -103,9 +105,20 @@ class _SettingsPageState extends State<SettingsPage> {
                       },
                     ),
                   ),
+                  _Section(
+                    title: l10n.sectionCharacter,
+                    child: CharacterPicker(
+                      characters: PetCharacter.builtIn,
+                      selectedId: settings.characterId,
+                      languageCode: l10n.localeName,
+                      onSelected: (id) {
+                        widget.controller.setCharacterId(id);
+                      },
+                    ),
+                  ),
                   if (!Platform.isAndroid)
                     _Section(
-                      title: l10n.sectionAemeathSize,
+                      title: l10n.sectionPetSize,
                       child: _SliderRow(
                         label: l10n.labelSize,
                         value: settings.petScale,

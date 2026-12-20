@@ -1,5 +1,6 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:aemeath_pet/models/app_settings.dart';
+import 'package:aemeath_pet/models/pet_character.dart';
 
 void main() {
   group('AppSettings', () {
@@ -13,6 +14,7 @@ void main() {
         clickThrough: true,
         launchAtStartup: true,
         languageCode: 'zh',
+        characterId: 'aemeath',
       );
 
       expect(AppSettings.fromMap(settings.toMap()), settings);
@@ -58,6 +60,24 @@ void main() {
       expect(updated.petScale, 1.75);
       expect(updated.desktopRoamSpeed, AppSettings.defaults.desktopRoamSpeed);
       expect(updated.languageCode, AppSettings.defaults.languageCode);
+      expect(updated.characterId, AppSettings.defaults.characterId);
+    });
+
+    test('resolves a registered non-default character', () {
+      final settings = AppSettings.defaults.copyWith(characterId: 'jinhsi');
+
+      expect(settings.character.id, 'jinhsi');
+      expect(settings.character.nameZh, '今汐');
+      expect(settings.toMap()['characterId'], 'jinhsi');
+    });
+
+    test('falls back to the default character for unknown ids', () {
+      final settings = AppSettings.fromMap(
+        <String, dynamic>{'characterId': 'unknown'},
+      );
+
+      expect(settings.characterId, PetCharacter.defaultId);
+      expect(settings.character.id, PetCharacter.defaultId);
     });
   });
 }

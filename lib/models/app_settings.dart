@@ -6,6 +6,8 @@ import 'package:launch_at_startup/launch_at_startup.dart';
 import 'package:package_info_plus/package_info_plus.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
+import 'pet_character.dart';
+
 const double basePetSize = 100.0;
 const double baseAndroidOverlaySize = 50.0;
 
@@ -19,6 +21,7 @@ class AppSettings {
     required this.clickThrough,
     required this.launchAtStartup,
     required this.languageCode,
+    this.characterId = PetCharacter.defaultId,
   });
 
   final double petScale;
@@ -29,6 +32,9 @@ class AppSettings {
   final bool clickThrough;
   final bool launchAtStartup;
   final String languageCode;
+  final String characterId;
+
+  PetCharacter get character => PetCharacter.byId(characterId);
 
   double get petSize => basePetSize * petScale;
   double get desktopWindowSize => petSize + 40.0;
@@ -56,8 +62,13 @@ class AppSettings {
           languageCode == '' || languageCode == 'en' || languageCode == 'zh'
               ? languageCode as String
               : fallback.languageCode,
+      characterId:
+          _characterIdOr(map['characterId'], fallback.characterId),
     );
   }
+
+  static String _characterIdOr(dynamic value, String fallback) =>
+      value is String && PetCharacter.isKnown(value) ? value : fallback;
 
   static double _positiveDoubleOr(dynamic value, double fallback) =>
       value is num && value.isFinite && value > 0 ? value.toDouble() : fallback;
@@ -74,6 +85,7 @@ class AppSettings {
         'clickThrough': clickThrough,
         'launchAtStartup': launchAtStartup,
         'languageCode': languageCode,
+        'characterId': characterId,
       };
 
   AppSettings copyWith({
@@ -85,6 +97,7 @@ class AppSettings {
     bool? clickThrough,
     bool? launchAtStartup,
     String? languageCode,
+    String? characterId,
   }) {
     return AppSettings(
       petScale: petScale ?? this.petScale,
@@ -95,6 +108,7 @@ class AppSettings {
       clickThrough: clickThrough ?? this.clickThrough,
       launchAtStartup: launchAtStartup ?? this.launchAtStartup,
       languageCode: languageCode ?? this.languageCode,
+      characterId: characterId ?? this.characterId,
     );
   }
 
@@ -107,6 +121,7 @@ class AppSettings {
     clickThrough: false,
     launchAtStartup: false,
     languageCode: '',
+    characterId: PetCharacter.defaultId,
   );
 
   @override
@@ -120,7 +135,8 @@ class AppSettings {
           showOverlayDebug == other.showOverlayDebug &&
           clickThrough == other.clickThrough &&
           launchAtStartup == other.launchAtStartup &&
-          languageCode == other.languageCode;
+          languageCode == other.languageCode &&
+          characterId == other.characterId;
 
   @override
   int get hashCode => Object.hash(
@@ -132,6 +148,7 @@ class AppSettings {
         clickThrough,
         launchAtStartup,
         languageCode,
+        characterId,
       );
 }
 
@@ -147,6 +164,7 @@ class SettingsController extends ValueNotifier<AppSettings> {
   static const _keyClickThrough = 'clickThrough';
   static const _keyLaunchAtStartup = 'launchAtStartup';
   static const _keyLanguageCode = 'languageCode';
+  static const _keyCharacterId = 'characterId';
 
   Future<void> load() async {
     final prefs = await SharedPreferences.getInstance();
@@ -164,6 +182,7 @@ class SettingsController extends ValueNotifier<AppSettings> {
       launchAtStartup: prefs.getBool(_keyLaunchAtStartup) ??
           AppSettings.defaults.launchAtStartup,
       languageCode: _loadLanguageCode(prefs),
+      characterId: PetCharacter.byId(prefs.getString(_keyCharacterId)).id,
     );
   }
 
@@ -255,6 +274,20 @@ class SettingsController extends ValueNotifier<AppSettings> {
       await prefs.remove(_keyLanguageCode);
     } else {
       await prefs.setString(_keyLanguageCode, code);
+    }
+  }
+
+  Future<void> setCharacterId(String id) async {
+    final character = PetCharacter.byId(id);
+    if (value.characterId == character.id) return;
+    value = value.copyWith(characterId: character.id);
+    final prefs = await SharedPreferences.getInstance();
+    await prefs.setString(_keyCharacterId, character.id);
+    if (Platform.isAndroid) {
+      await FlutterOverlayWindow.shareData({
+        'type': 'apply',
+        'characterId': character.id,
+      });
     }
   }
 }

@@ -18,7 +18,10 @@ class AppLocalizationsEn extends AppLocalizations {
   String get appTitleSettings => 'Aemeath Settings';
 
   @override
-  String get sectionAemeathSize => 'Aemeath Size';
+  String get sectionCharacter => 'Character';
+
+  @override
+  String get sectionPetSize => 'Pet Size';
 
   @override
   String get sectionRoamSpeed => 'Roam Speed';

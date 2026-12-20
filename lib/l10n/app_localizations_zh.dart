@@ -18,7 +18,10 @@ class AppLocalizationsZh extends AppLocalizations {
   String get appTitleSettings => '飞行雪绒设置';
 
   @override
-  String get sectionAemeathSize => '飞行雪绒大小';
+  String get sectionCharacter => '角色';
+
+  @override
+  String get sectionPetSize => '桌宠大小';
 
   @override
   String get sectionRoamSpeed => '移动速度';

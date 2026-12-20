@@ -161,6 +161,7 @@ class _AndroidOverlayLauncherState extends State<AndroidOverlayLauncher>
       'type': 'apply',
       'mobileRoamSpeed': current.mobileRoamSpeed,
       'androidOverlayScale': current.androidOverlayScale,
+      'characterId': current.characterId,
       'showOverlayDebug': current.showOverlayDebug,
       'clickThrough': current.clickThrough,
       'screenWidth': fullWidth,

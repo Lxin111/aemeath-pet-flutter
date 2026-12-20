@@ -1,5 +1,5 @@
 name: aemeath_pet
-version: 0.2.1+2
+version: 0.2.2+3
 publish_to: 'none'
 
 environment:
@@ -33,6 +33,11 @@ flutter:
   uses-material-design: true
   assets:
     - assets/
+    - assets/characters/aemeath/
+    - assets/characters/jinhsi/
+    - assets/characters/shorekeeper/
+    - assets/characters/hiyuki/
+    - assets/characters/phrolova/
 
 flutter_launcher_icons:
   android: true
