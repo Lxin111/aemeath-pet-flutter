@@ -1,7 +1,24 @@
+import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:aemeath_pet/models/pet_library.dart';
 import 'package:aemeath_pet/models/pet_character.dart';
 
 void main() {
+  TestWidgetsFlutterBinding.ensureInitialized();
+  test('each selectable form has six distinct packaged GIF paths', () async {
+    final paths = <String>{};
+    for (final pet in PetCharacter.builtIn) {
+      for (var form = 0; form < pet.forms; form++) {
+        for (final action in PetLibrary.actions) {
+          final path = pet.asset(action, form: form);
+          expect(paths.add(path), isTrue, reason: path);
+          final data = await rootBundle.load(path);
+          expect(data.getUint8(0), 0x47, reason: path);
+        }
+      }
+    }
+    expect(paths, hasLength(78));
+  });
   group('PetCharacter', () {
     test('builds asset paths for the bundled character', () {
       const character = PetCharacter.aemeath;
@@ -73,6 +90,13 @@ void main() {
           'shorekeeper',
           'hiyuki',
           'phrolova',
+          'chisa',
+          'phoebe',
+          'denia',
+          'lily',
+          'iuno',
+          'mornye',
+          'cartethyia',
         ],
       );
     });

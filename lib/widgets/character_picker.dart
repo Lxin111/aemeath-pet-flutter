@@ -33,9 +33,8 @@ class CharacterPicker extends StatelessWidget {
             library: library,
             selected: selectedIds.contains(character.id),
             languageCode: languageCode,
-            onTap: () => library.ready(character)
-                ? onSelected(character.id) : onImport(character),
-            onEdit: character.imported ? () => onImport(character) : null,
+            onTap: () => onSelected(character.id),
+            onEdit: library.root == null ? null : () => onImport(character),
           ),
       ],
     );
@@ -64,7 +63,6 @@ class _CharacterTile extends StatelessWidget {
     final theme = Theme.of(context);
     final name = character.nameFor(languageCode);
     final preview = library.artwork(character, 0, 'idle1');
-    final ready = library.ready(character);
     final zh = languageCode.startsWith('zh');
     return Semantics(
       button: true,
@@ -94,12 +92,10 @@ class _CharacterTile extends StatelessWidget {
               Stack(children: [
                 SizedBox.square(
                   dimension: 68,
-                  child: !character.imported
-                      ? Image.asset(character.idle1, fit: BoxFit.contain)
-                      : preview == null
-                          ? const Icon(Icons.add_photo_alternate_outlined,
-                              size: 32, color: Color(0xFF8A6D3B))
-                          : Image.file(preview, fit: BoxFit.contain, cacheWidth: 160),
+                  child: preview == null
+                      ? Image.asset(character.idle1, fit: BoxFit.contain, cacheWidth: 160)
+                      : Image.file(preview, fit: BoxFit.contain, cacheWidth: 160,
+                          errorBuilder: (_, __, ___) => Image.asset(character.idle1)),
                 ),
                 if (selected)
                   const Positioned(right: 0, top: 0, child: Icon(
@@ -116,13 +112,13 @@ class _CharacterTile extends StatelessWidget {
                   fontWeight: selected ? FontWeight.w600 : FontWeight.normal,
                 ),
               ),
-              if (character.imported)
+              if (onEdit != null)
                 InkWell(
                   onTap: onEdit,
                   child: Padding(
                     padding: const EdgeInsets.symmetric(vertical: 5),
-                    child: Text(ready ? (zh ? '编辑动作' : 'Edit poses')
-                        : (zh ? '导入素材' : 'Import'),
+                    child: Text(character.forms == 2 ? (zh ? '双形态动作' : 'Two forms')
+                        : (zh ? '编辑动作' : 'Edit poses'),
                       style: const TextStyle(fontSize: 12, color: Color(0xFF77572B))),
                   ),
                 ),

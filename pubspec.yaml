@@ -1,5 +1,5 @@
 name: aemeath_pet
-version: 0.2.5+6
+version: 0.2.6+7
 publish_to: 'none'
 
 environment:
@@ -35,6 +35,14 @@ flutter:
     - assets/characters/shorekeeper/
     - assets/characters/hiyuki/
     - assets/characters/phrolova/
+    - assets/characters/chisa/
+    - assets/characters/phoebe/
+    - assets/characters/denia/
+    - assets/characters/denia/black/
+    - assets/characters/lily/
+    - assets/characters/iuno/
+    - assets/characters/mornye/
+    - assets/characters/cartethyia/
 
 flutter_launcher_icons:
   android: true

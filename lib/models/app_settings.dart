@@ -198,10 +198,10 @@ class SettingsController extends ValueNotifier<AppSettings> {
     await library.initialize();
     final prefs = await SharedPreferences.getInstance();
     final ids = (prefs.getStringList(_keySelection) ?? const <String>[])
-        .where(library.selectable).toSet();
+        .where(PetCharacter.isKnown).toSet();
     if (ids.isEmpty) {
       final legacy = prefs.getString(_keyCharacterId) ?? PetCharacter.defaultId;
-      ids.add(library.selectable(legacy) ? legacy : PetCharacter.defaultId);
+      ids.add(PetCharacter.byId(legacy).id);
     }
     value = AppSettings(
       petScale: prefs.getDouble(_keyPetScale) ?? AppSettings.defaults.petScale,
@@ -314,7 +314,7 @@ class SettingsController extends ValueNotifier<AppSettings> {
   }
 
   Future<void> setCharacterId(String id) async {
-    if (!library.selectable(id)) return;
+    if (!PetCharacter.isKnown(id)) return;
     final ids = value.activeIds;
     if (value.multiPet) {
       if (ids.contains(id)) {

@@ -132,8 +132,7 @@ class _SettingsPageState extends State<SettingsPage> {
                             onChanged: widget.controller.setMultiPet,
                           ),
                         CharacterPicker(
-                          characters: Platform.isAndroid
-                              ? PetCharacter.catalog : PetCharacter.builtIn,
+                          characters: PetCharacter.builtIn,
                           library: widget.controller.library,
                           onImport: _import,
                           selectedIds: settings.activeIds,

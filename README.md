@@ -9,7 +9,7 @@ Early access available in Release
 
 ### English Readme | [中文说明](#中文说明)
 
-A tiny Aemeath that lives on your screen. It roams, idles, and stays out of your way. Jinhsi, Shorekeeper, Hiyuki, and Phrolova are also available as built-in characters.
+A tiny Aemeath that lives on your screen. It roams, idles, and stays out of your way. Choose from 12 built-in pets, including two forms of Denia.
 
 ## What You Can Do
 - Drag the pet around your screen
@@ -48,11 +48,11 @@ A tiny Aemeath that lives on your screen. It roams, idles, and stays out of your
 - The Android overlay only updates after you tap **Apply Settings**.
 
 ## Adding Characters
-Aemeath (飞行雪绒), Jinhsi (今汐), Shorekeeper (守岸人), Hiyuki (绯雪), and Phrolova (弗洛洛) are built in. See [CHARACTERS.md](CHARACTERS.md) for the asset layout and registration steps.
+See [CHARACTERS.md](CHARACTERS.md) for the full roster, asset layout and registration steps.
 
 ## 中文说明
 
-一个生活在你屏幕上的飞行雪绒，会闲逛、待机，不打扰日常使用。另有今汐、守岸人、绯雪、弗洛洛作为内置角色可切换。
+会闲逛、待机的桌宠，内置 12 个角色，Android 支持多角色同屏。达妮娅在每次移动结束后自动切换黑白形态。
 
 ### 你可以做什么
 - 拖动桌宠到任意位置
@@ -92,4 +92,4 @@ Aemeath (飞行雪绒), Jinhsi (今汐), Shorekeeper (守岸人), Hiyuki (绯雪
 - 安卓悬浮窗的设置需点击 **Apply Settings** 才会更新
 
 ### 添加角色
-目前内置飞行雪绒（Aemeath）、今汐（Jinhsi）、守岸人（Shorekeeper）、绯雪（Hiyuki）和弗洛洛（Phrolova）。素材格式和注册步骤见 [CHARACTERS.md](CHARACTERS.md)。
+完整角色列表、素材格式和注册步骤见 [CHARACTERS.md](CHARACTERS.md)。

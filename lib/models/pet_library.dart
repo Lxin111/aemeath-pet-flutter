@@ -4,7 +4,7 @@ import 'package:flutter/services.dart';
 
 import 'pet_character.dart';
 
-/// Only complete packs can be selected or restored from preferences.
+/// Android overrides are optional, per action and per form.
 class PetLibrary {
   PetLibrary([this.root]);
 
@@ -17,20 +17,10 @@ class PetLibrary {
   }
 
   File? artwork(PetCharacter pet, int form, String action) {
-    if (!pet.imported || root == null) return null;
+    if (root == null) return null;
     final file = File('$root/${pet.id}/${form}_$action');
     return file.existsSync() ? file : null;
   }
-
-  bool ready(PetCharacter pet) {
-    if (!pet.imported) return true;
-    for (var form = 0; form < pet.forms; form++) {
-      if (artwork(pet, form, 'idle1') == null) return false;
-    }
-    return true;
-  }
-
-  bool selectable(String id) => PetCharacter.isKnown(id) && ready(PetCharacter.byId(id));
 
   Future<bool> pick(PetCharacter pet, int form, String action) async {
     return await channel.invokeMethod<bool>('pickArtwork', {

@@ -37,6 +37,9 @@ void main() {
     expect(calls.last.method, 'apply');
     expect(calls.last.arguments['ids'], ['hiyuki', 'jinhsi']);
     expect(calls.last.arguments['sizeDp'], 140);
+    await controller.setCharacterId('denia');
+    await tester.pump();
+    expect(calls.last.arguments['formCounts'], {'hiyuki': 1, 'jinhsi': 1, 'denia': 2});
     await tester.tap(find.text('Stop Overlay'));
     await tester.pumpAndSettle();
     await controller.setCharacterId('aemeath');

@@ -30,7 +30,7 @@ import kotlin.random.Random
 @SuppressLint("ClickableViewAccessibility")
 internal class PetWindow(
     private val context: Context, private val wm: WindowManager, private val id: String,
-    private val importedForms: Int?
+    private val formCount: Int
 ) {
     private val root = FrameLayout(context)
     private val sprite = ImageView(context)
@@ -157,15 +157,16 @@ internal class PetWindow(
     }
 
     private fun show(action: String) {
-        if (importedForms != null) {
-            val folder = File(context.filesDir, "pet-packs/$id")
-            val image = File(folder, "${form}_$action").takeIf { it.isFile }
-                ?: File(folder, "${form}_idle1")
+        val folder = if (form == 0) id else "$id/black"
+        val bundled = "file:///android_asset/flutter_assets/assets/characters/$folder/$action.gif"
+        val image = File(context.filesDir, "pet-packs/$id/${form}_$action")
+        if (image.isFile) {
             images.load(image).signature(ObjectKey(image.lastModified()))
+                .error(images.load(bundled).override(200, 200).dontTransform())
                 .override(200, 200).dontTransform().into(sprite)
             return
         }
-        images.asGif().load("file:///android_asset/flutter_assets/assets/characters/$id/$action.gif")
+        images.asGif().load(bundled)
             .override(200, 200).dontTransform().into(sprite)
     }
 
@@ -213,7 +214,7 @@ internal class PetWindow(
             if (fraction >= 1f) {
                 animator = null
                 // A full six-action set per form. Rotation and resizing don't switch forms.
-                if (importedForms == 2) form = 1 - form
+                form = (form + 1) % formCount
                 idle()
             }
         }

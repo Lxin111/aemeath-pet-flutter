@@ -181,6 +181,7 @@ class _PetStageState extends State<PetStage> {
   final Random _random = Random();
 
   late String currentGif;
+  int form = 0;
   Timer? idleTimer;
   int _moveGeneration = 0;
   bool isDragging = false;
@@ -222,6 +223,7 @@ class _PetStageState extends State<PetStage> {
     }
 
     if (previous.characterId != current.characterId) {
+      form = 0;
       _moveGeneration += 1;
       isMoving = false;
       if (isDragging) {
@@ -252,7 +254,7 @@ class _PetStageState extends State<PetStage> {
 
   void _startIdleLoop({bool afterMove = false}) {
     idleTimer?.cancel();
-    final idles = character.idleGifs;
+    final idles = character.idlesFor(form);
     // Movement resembles idle1, so show a distinct pose on arrival.
     final first = afterMove ? 1 % idles.length : 0;
     _setGif(idles[first]);
@@ -282,7 +284,7 @@ class _PetStageState extends State<PetStage> {
   void _onPanStart(DragStartDetails details) {
     _stopRoam(resetGif: false);
     isDragging = true;
-    _setGif(character.dragAsset);
+    _setGif(character.asset('drag', form: form));
     if (Platform.isWindows || Platform.isMacOS) {
       MultiWindowManager.current.startDragging();
     }
@@ -334,15 +336,18 @@ class _PetStageState extends State<PetStage> {
 
     if (!mounted || generation != _moveGeneration) return;
     setState(() {
-      currentGif = character.moveAsset;
+      currentGif = character.asset('move', form: form);
       faceLeft = next.dx < start.dx;
     });
-    await _animateTo(
+    final arrived = await _animateTo(
       start,
       next,
       speedPxPerSec: settings.desktopRoamSpeed,
       move: MultiWindowManager.current.setPosition,
     );
+    if (arrived && mounted && generation == _moveGeneration) {
+      form = (form + 1) % character.forms;
+    }
   }
 
   Future<bool> _animateTo(

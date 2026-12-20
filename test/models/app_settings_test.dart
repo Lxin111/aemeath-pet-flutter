@@ -8,11 +8,11 @@ import 'package:shared_preferences/shared_preferences.dart';
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
 
-  test('only selectable packs are restored, including both forms of Denia', () async {
+  test('restores bundled pets even with incomplete legacy overrides', () async {
     final folder = Directory.systemTemp.createTempSync('pet-import-');
     addTearDown(() => folder.deleteSync(recursive: true));
     SharedPreferences.setMockInitialValues({
-      'activePetIds': <String>['denia', 'chisa', 'hiyuki'],
+      'activePetIds': <String>['denia', 'chisa', 'unknown', 'hiyuki'],
       'multiPet': true,
     });
     final controller = SettingsController();
@@ -21,12 +21,11 @@ void main() {
       File('${folder.path}/$id/0_idle1').createSync(recursive: true);
     }
     await controller.load();
-    expect(controller.value.activeIds, ['chisa', 'hiyuki']);
-    await controller.setCharacterId('denia');
-    expect(controller.value.activeIds, ['chisa', 'hiyuki']);
-    File('${folder.path}/denia/1_idle1').createSync();
-    await controller.load();
     expect(controller.value.activeIds, ['denia', 'chisa', 'hiyuki']);
+    final pet = controller.value.character;
+    expect(controller.library.artwork(pet, 0, 'idle1'), isNotNull);
+    expect(controller.library.artwork(pet, 1, 'idle1'), isNull);
+    expect(pet.asset('idle1', form: 1), 'assets/characters/denia/black/idle1.gif');
     await controller.setCharacterId('denia');
     expect(controller.value.activeIds, ['chisa', 'hiyuki']);
   });

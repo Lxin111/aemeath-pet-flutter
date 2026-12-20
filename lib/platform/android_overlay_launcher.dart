@@ -56,9 +56,8 @@ class _AndroidOverlayLauncherState extends State<AndroidOverlayLauncher>
     final l10n = AppLocalizations.of(context)!;
     return {
       'ids': settings.activeIds,
-      'importedForms': {
-        for (final pet in PetCharacter.importSlots)
-          if (settings.activeIds.contains(pet.id)) pet.id: pet.forms,
+      'formCounts': {
+        for (final id in settings.activeIds) id: PetCharacter.byId(id).forms,
       },
       'sizeDp': settings.androidOverlaySize,
       'speed': settings.mobileRoamSpeed,

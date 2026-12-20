@@ -1,6 +1,6 @@
 import 'package:flutter/foundation.dart';
 
-/// A bundled pack or a slot for user-provided artwork.
+/// A bundled pack with optional user-provided overrides on Android.
 ///
 /// A pack lives in `assets/characters/<id>/` and contains:
 /// `idle1.gif` ... `idleN.gif`, and optionally `move.gif` and `drag.gif`.
@@ -11,13 +11,13 @@ class PetCharacter {
     required this.id,
     required this.nameEn,
     required this.nameZh,
-    this.assetDirectory = '',
+    required this.assetDirectory,
     this.forms = 1,
     this.idleCount = 4,
     this.hasMove = true,
     this.hasDrag = true,
     this.visualScale = 1.0,
-  }) : assert(idleCount > 0);
+  }) : assert(idleCount > 0), assert(forms == 1 || forms == 2);
 
   static const String defaultId = 'aemeath';
 
@@ -26,7 +26,6 @@ class PetCharacter {
   final String nameZh;
   final String assetDirectory;
   final int forms;
-  bool get imported => assetDirectory.isEmpty;
   final int idleCount;
   final bool hasMove;
   final bool hasDrag;
@@ -38,17 +37,26 @@ class PetCharacter {
   String nameFor(String languageCode) =>
       languageCode.toLowerCase().startsWith('zh') ? nameZh : nameEn;
 
-  String get idle1 => '$assetDirectory/idle1.gif';
+  String asset(String action, {int form = 0}) {
+    assert(form >= 0 && form < forms);
+    final directory = form == 0 ? assetDirectory : '$assetDirectory/black';
+    if ((action == 'move' && !hasMove) || (action == 'drag' && !hasDrag)) {
+      action = 'idle1';
+    }
+    return '$directory/$action.gif';
+  }
 
-  String get moveAsset =>
-      hasMove ? '$assetDirectory/move.gif' : idle1;
+  String get idle1 => asset('idle1');
 
-  String get dragAsset =>
-      hasDrag ? '$assetDirectory/drag.gif' : idle1;
+  String get moveAsset => asset('move');
 
-  List<String> get idleGifs => List<String>.generate(
+  String get dragAsset => asset('drag');
+
+  List<String> get idleGifs => idlesFor(0);
+
+  List<String> idlesFor(int form) => List<String>.generate(
         idleCount,
-        (index) => '$assetDirectory/idle${index + 1}.gif',
+        (index) => asset('idle${index + 1}', form: form),
         growable: false,
       );
 
@@ -94,24 +102,26 @@ class PetCharacter {
     shorekeeper,
     hiyuki,
     phrolova,
+    PetCharacter(id: 'chisa', nameEn: 'Chisa', nameZh: '千咲',
+        assetDirectory: 'assets/characters/chisa'),
+    PetCharacter(id: 'phoebe', nameEn: 'Phoebe', nameZh: '菲比',
+        assetDirectory: 'assets/characters/phoebe'),
+    PetCharacter(id: 'denia', nameEn: 'Denia', nameZh: '达妮娅', forms: 2,
+        assetDirectory: 'assets/characters/denia'),
+    PetCharacter(id: 'lily', nameEn: 'Lily', nameZh: '莉莉',
+        assetDirectory: 'assets/characters/lily'),
+    PetCharacter(id: 'iuno', nameEn: 'Iuno', nameZh: '尤诺',
+        assetDirectory: 'assets/characters/iuno'),
+    PetCharacter(id: 'mornye', nameEn: 'Mornye', nameZh: '莫宁',
+        assetDirectory: 'assets/characters/mornye'),
+    PetCharacter(id: 'cartethyia', nameEn: 'Cartethyia', nameZh: '卡提希娅',
+        assetDirectory: 'assets/characters/cartethyia'),
   ];
-
-  static const importSlots = <PetCharacter>[
-    PetCharacter(id: 'chisa', nameEn: 'Chisa', nameZh: '千咲'),
-    PetCharacter(id: 'phoebe', nameEn: 'Phoebe', nameZh: '菲比'),
-    PetCharacter(id: 'denia', nameEn: 'Denia', nameZh: '达妮娅', forms: 2),
-    PetCharacter(id: 'lily', nameEn: 'Lily', nameZh: '莉莉'),
-    PetCharacter(id: 'iuno', nameEn: 'Iuno', nameZh: '尤诺'),
-    PetCharacter(id: 'mornye', nameEn: 'Mornye', nameZh: '莫宁'),
-    PetCharacter(id: 'cartethyia', nameEn: 'Cartethyia', nameZh: '卡提希娅'),
-  ];
-
-  static const catalog = [...builtIn, ...importSlots];
 
   static bool isKnown(String? id) =>
-      catalog.any((character) => character.id == id);
+      builtIn.any((character) => character.id == id);
 
-  static PetCharacter byId(String? id) => catalog.firstWhere(
+  static PetCharacter byId(String? id) => builtIn.firstWhere(
         (character) => character.id == id,
         orElse: () => aemeath,
       );

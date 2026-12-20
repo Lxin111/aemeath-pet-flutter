@@ -18,7 +18,7 @@ import io.flutter.plugin.common.MethodCall
 import io.flutter.plugin.common.MethodChannel
 
 internal data class PetConfig(
-    val importedForms: Map<String, Int>,
+    val formCounts: Map<String, Int>,
     val ids: List<String>, val sizeDp: Float, val speed: Float,
     val clickThrough: Boolean, val debug: Boolean, val title: String, val text: String
 ) {
@@ -27,7 +27,7 @@ internal data class PetConfig(
             val ids = requireNotNull(call.argument<List<String>>("ids")).distinct()
             require(ids.isNotEmpty() && ids.all { it.matches(Regex("[a-z0-9_]+")) })
             return PetConfig(
-                call.argument<Map<String, Int>>("importedForms") ?: emptyMap(),
+                call.argument<Map<String, Int>>("formCounts") ?: emptyMap(),
                 ids, requireNotNull(call.argument<Number>("sizeDp")).toFloat().coerceIn(50f, 200f),
                 requireNotNull(call.argument<Number>("speed")).toFloat().coerceIn(10f, 320f),
                 call.argument<Boolean>("clickThrough") == true, call.argument<Boolean>("debug") == true,
@@ -109,7 +109,7 @@ class PetService : Service(), DisplayManager.DisplayListener {
         val added = mutableMapOf<String, PetWindow>()
         try {
             next.ids.forEach { id ->
-                val pet = windows[id] ?: PetWindow(this, wm, id, next.importedForms[id])
+                val pet = windows[id] ?: PetWindow(this, wm, id, next.formCounts[id] ?: 1)
                     .also { added[id] = it }
                 pet.configure(next, screen, windows.values + added.values)
             }
