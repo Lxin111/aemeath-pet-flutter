@@ -8,6 +8,21 @@ import 'package:shared_preferences/shared_preferences.dart';
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
 
+  test('a removed pet falls back only when no other selection remains', () async {
+    for (final pets in [<String>['lily'], <String>['lily', 'denia', 'chisa']]) {
+      SharedPreferences.setMockInitialValues({
+        'activePetIds': pets,
+        'characterId': 'lily',
+        'multiPet': pets.length > 1,
+      });
+      final controller = SettingsController();
+      await controller.load();
+      expect(controller.value.activeIds,
+          pets.length == 1 ? ['aemeath'] : ['denia', 'chisa']);
+      controller.dispose();
+    }
+  });
+
   test('restores bundled pets even with incomplete legacy overrides', () async {
     final folder = Directory.systemTemp.createTempSync('pet-import-');
     addTearDown(() => folder.deleteSync(recursive: true));

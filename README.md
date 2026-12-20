@@ -9,7 +9,7 @@ Early access available in Release
 
 ### English Readme | [中文说明](#中文说明)
 
-A tiny Aemeath that lives on your screen. It roams, idles, and stays out of your way. Choose from 12 built-in pets, including two forms of Denia.
+A tiny Aemeath that lives on your screen. It roams, idles, and stays out of your way. Choose from 11 built-in pets, including two forms of Denia.
 
 ## What You Can Do
 - Drag the pet around your screen
@@ -52,7 +52,7 @@ See [CHARACTERS.md](CHARACTERS.md) for the full roster, asset layout and registr
 
 ## 中文说明
 
-会闲逛、待机的桌宠，内置 12 个角色，Android 支持多角色同屏。达妮娅在每次移动结束后自动切换黑白形态。
+会闲逛、待机的桌宠，内置 11 个角色，Android 支持多角色同屏。达妮娅在每次移动结束后自动切换黑白形态。
 
 ### 你可以做什么
 - 拖动桌宠到任意位置

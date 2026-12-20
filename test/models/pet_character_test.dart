@@ -17,7 +17,7 @@ void main() {
         }
       }
     }
-    expect(paths, hasLength(78));
+    expect(paths, hasLength(72));
   });
   group('PetCharacter', () {
     test('builds asset paths for the bundled character', () {
@@ -93,7 +93,6 @@ void main() {
           'chisa',
           'phoebe',
           'denia',
-          'lily',
           'iuno',
           'mornye',
           'cartethyia',

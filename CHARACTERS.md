@@ -22,12 +22,11 @@
 | `chisa` | 千咲 | Chisa | `idle1` ~ `idle4` | `move.gif` | `drag.gif` |
 | `phoebe` | 菲比 | Phoebe | `idle1` ~ `idle4` | `move.gif` | `drag.gif` |
 | `denia` | 达妮娅 | Denia | 每种形态 `idle1` ~ `idle4` | 各 `move.gif` | 各 `drag.gif` |
-| `lily` | 莉莉 | Lily | `idle1` ~ `idle4` | `move.gif` | `drag.gif` |
 | `iuno` | 尤诺 | Iuno | `idle1` ~ `idle4` | `move.gif` | `drag.gif` |
 | `mornye` | 莫宁 | Mornye | `idle1` ~ `idle4` | `move.gif` | `drag.gif` |
 | `cartethyia` | 卡提希娅 | Cartethyia | `idle1` ~ `idle4` | `move.gif` | `drag.gif` |
 
-v0.2.6 新增角色使用提供的 `Wuwa-7-Characters.zip` 中的素材改编。千咲、菲比、尤诺、莫宁、卡提希娅来自《鸣潮》共鸣者印象录（Wuthering Waves Wiki）；达妮娅来自鸣潮 BWIKI 雾雪娅娅、雾雪黑娅娅表情；莉莉使用鸣潮 BWIKI 头像、立绘和首页图制作动态效果。
+千咲、菲比、尤诺、莫宁、卡提希娅和达妮娅的动作改编自提供的 `Wuwa-7-Characters.zip`。前五位来自《鸣潮》共鸣者印象录（Wuthering Waves Wiki）；达妮娅来自鸣潮 BWIKI 雾雪娅娅、雾雪黑娅娅表情。
 
 今汐、守岸人、绯雪、弗洛洛的素材来自《鸣潮》官方 Slice of Life 表情贴纸（经 [nikunj3011/Wuthering-Waves-Stickers](https://github.com/nikunj3011/Wuthering-Waves-Stickers) 镜像），在本地补上了呼吸、摆动、跳跃和拖拽动画并转换为 200×200 透明 GIF。角色形象版权归《鸣潮》/ Kuro Games 所有，仅供个人桌面使用。
 

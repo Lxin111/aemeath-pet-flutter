@@ -108,8 +108,6 @@ class PetCharacter {
         assetDirectory: 'assets/characters/phoebe'),
     PetCharacter(id: 'denia', nameEn: 'Denia', nameZh: '达妮娅', forms: 2,
         assetDirectory: 'assets/characters/denia'),
-    PetCharacter(id: 'lily', nameEn: 'Lily', nameZh: '莉莉',
-        assetDirectory: 'assets/characters/lily'),
     PetCharacter(id: 'iuno', nameEn: 'Iuno', nameZh: '尤诺',
         assetDirectory: 'assets/characters/iuno'),
     PetCharacter(id: 'mornye', nameEn: 'Mornye', nameZh: '莫宁',
