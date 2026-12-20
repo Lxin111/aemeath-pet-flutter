@@ -1,6 +1,6 @@
 import 'package:flutter/foundation.dart';
 
-/// A built-in character pack.
+/// A bundled pack or a slot for user-provided artwork.
 ///
 /// A pack lives in `assets/characters/<id>/` and contains:
 /// `idle1.gif` ... `idleN.gif`, and optionally `move.gif` and `drag.gif`.
@@ -11,7 +11,8 @@ class PetCharacter {
     required this.id,
     required this.nameEn,
     required this.nameZh,
-    required this.assetDirectory,
+    this.assetDirectory = '',
+    this.forms = 1,
     this.idleCount = 4,
     this.hasMove = true,
     this.hasDrag = true,
@@ -24,6 +25,8 @@ class PetCharacter {
   final String nameEn;
   final String nameZh;
   final String assetDirectory;
+  final int forms;
+  bool get imported => assetDirectory.isEmpty;
   final int idleCount;
   final bool hasMove;
   final bool hasDrag;
@@ -93,10 +96,22 @@ class PetCharacter {
     phrolova,
   ];
 
-  static bool isKnown(String? id) =>
-      builtIn.any((character) => character.id == id);
+  static const importSlots = <PetCharacter>[
+    PetCharacter(id: 'chisa', nameEn: 'Chisa', nameZh: '千咲'),
+    PetCharacter(id: 'phoebe', nameEn: 'Phoebe', nameZh: '菲比'),
+    PetCharacter(id: 'denia', nameEn: 'Denia', nameZh: '达妮娅', forms: 2),
+    PetCharacter(id: 'lily', nameEn: 'Lily', nameZh: '莉莉'),
+    PetCharacter(id: 'iuno', nameEn: 'Iuno', nameZh: '尤诺'),
+    PetCharacter(id: 'mornye', nameEn: 'Mornye', nameZh: '莫宁'),
+    PetCharacter(id: 'cartethyia', nameEn: 'Cartethyia', nameZh: '卡提希娅'),
+  ];
 
-  static PetCharacter byId(String? id) => builtIn.firstWhere(
+  static const catalog = [...builtIn, ...importSlots];
+
+  static bool isKnown(String? id) =>
+      catalog.any((character) => character.id == id);
+
+  static PetCharacter byId(String? id) => catalog.firstWhere(
         (character) => character.id == id,
         orElse: () => aemeath,
       );

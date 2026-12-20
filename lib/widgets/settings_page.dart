@@ -9,6 +9,7 @@ import '../models/pet_character.dart';
 import '../services/update_checker.dart';
 import '../services/update_prompt.dart';
 import 'character_picker.dart';
+import 'pet_import_page.dart';
 
 final Future<String> _versionLabelFuture = PackageInfo.fromPlatform()
     .then((info) => 'v${info.version}')
@@ -25,6 +26,17 @@ class SettingsPage extends StatefulWidget {
 
 class _SettingsPageState extends State<SettingsPage> {
   final GitHubUpdateChecker _updateChecker = GitHubUpdateChecker();
+
+  Future<void> _import(PetCharacter pet) async {
+    final activate = await Navigator.of(context).push<bool>(MaterialPageRoute(
+      builder: (_) => PetImportPage(pet: pet, library: widget.controller.library),
+    ));
+    if (!mounted) return;
+    setState(() {});
+    if (activate == true && !widget.controller.value.activeIds.contains(pet.id)) {
+      await widget.controller.setCharacterId(pet.id);
+    }
+  }
 
   Future<void> _checkForUpdates() async {
     showDialog<void>(
@@ -120,7 +132,10 @@ class _SettingsPageState extends State<SettingsPage> {
                             onChanged: widget.controller.setMultiPet,
                           ),
                         CharacterPicker(
-                          characters: PetCharacter.builtIn,
+                          characters: Platform.isAndroid
+                              ? PetCharacter.catalog : PetCharacter.builtIn,
+                          library: widget.controller.library,
+                          onImport: _import,
                           selectedIds: settings.activeIds,
                           languageCode: l10n.localeName,
                           onSelected: widget.controller.setCharacterId,

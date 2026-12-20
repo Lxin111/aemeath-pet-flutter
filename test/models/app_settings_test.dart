@@ -1,3 +1,5 @@
+import 'dart:io';
+
 import 'package:flutter_test/flutter_test.dart';
 import 'package:aemeath_pet/models/app_settings.dart';
 import 'package:aemeath_pet/models/pet_character.dart';
@@ -5,6 +7,29 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
+
+  test('only selectable packs are restored, including both forms of Denia', () async {
+    final folder = Directory.systemTemp.createTempSync('pet-import-');
+    addTearDown(() => folder.deleteSync(recursive: true));
+    SharedPreferences.setMockInitialValues({
+      'activePetIds': <String>['denia', 'chisa', 'hiyuki'],
+      'multiPet': true,
+    });
+    final controller = SettingsController();
+    controller.library.root = folder.path;
+    for (final id in ['chisa', 'denia']) {
+      File('${folder.path}/$id/0_idle1').createSync(recursive: true);
+    }
+    await controller.load();
+    expect(controller.value.activeIds, ['chisa', 'hiyuki']);
+    await controller.setCharacterId('denia');
+    expect(controller.value.activeIds, ['chisa', 'hiyuki']);
+    File('${folder.path}/denia/1_idle1').createSync();
+    await controller.load();
+    expect(controller.value.activeIds, ['denia', 'chisa', 'hiyuki']);
+    await controller.setCharacterId('denia');
+    expect(controller.value.activeIds, ['chisa', 'hiyuki']);
+  });
 
   test('migrates a tiny overlay and persists single and multiple selections', () async {
     SharedPreferences.setMockInitialValues({

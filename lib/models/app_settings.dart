@@ -6,6 +6,7 @@ import 'package:package_info_plus/package_info_plus.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import 'pet_character.dart';
+import 'pet_library.dart';
 
 const double basePetSize = 100.0;
 const double baseAndroidOverlaySize = 100.0; // dp, converted once by Android.
@@ -178,6 +179,7 @@ class AppSettings {
 
 class SettingsController extends ValueNotifier<AppSettings> {
   SettingsController() : super(AppSettings.defaults);
+  final library = PetLibrary();
 
   static const _keyPetScale = 'petScale';
   static const _keyDesktopSpeed = 'desktopRoamSpeed';
@@ -193,11 +195,13 @@ class SettingsController extends ValueNotifier<AppSettings> {
   static const _keyMulti = 'multiPet';
 
   Future<void> load() async {
+    await library.initialize();
     final prefs = await SharedPreferences.getInstance();
     final ids = (prefs.getStringList(_keySelection) ?? const <String>[])
-        .where(PetCharacter.isKnown).toSet();
+        .where(library.selectable).toSet();
     if (ids.isEmpty) {
-      ids.add(PetCharacter.byId(prefs.getString(_keyCharacterId)).id);
+      final legacy = prefs.getString(_keyCharacterId) ?? PetCharacter.defaultId;
+      ids.add(library.selectable(legacy) ? legacy : PetCharacter.defaultId);
     }
     value = AppSettings(
       petScale: prefs.getDouble(_keyPetScale) ?? AppSettings.defaults.petScale,
@@ -310,7 +314,7 @@ class SettingsController extends ValueNotifier<AppSettings> {
   }
 
   Future<void> setCharacterId(String id) async {
-    if (!PetCharacter.isKnown(id)) return;
+    if (!library.selectable(id)) return;
     final ids = value.activeIds;
     if (value.multiPet) {
       if (ids.contains(id)) {

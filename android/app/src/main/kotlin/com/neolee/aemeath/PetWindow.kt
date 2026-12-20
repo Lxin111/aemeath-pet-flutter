@@ -20,6 +20,8 @@ import android.widget.FrameLayout
 import android.widget.ImageView
 import android.widget.TextView
 import com.bumptech.glide.Glide
+import com.bumptech.glide.signature.ObjectKey
+import java.io.File
 import kotlin.math.hypot
 import kotlin.math.roundToInt
 import kotlin.random.Random
@@ -27,7 +29,8 @@ import kotlin.random.Random
 /** One small touch region, independent motion clock and rotation history per pet. */
 @SuppressLint("ClickableViewAccessibility")
 internal class PetWindow(
-    private val context: Context, private val wm: WindowManager, private val id: String
+    private val context: Context, private val wm: WindowManager, private val id: String,
+    private val importedForms: Int?
 ) {
     private val root = FrameLayout(context)
     private val sprite = ImageView(context)
@@ -54,6 +57,7 @@ internal class PetWindow(
     private var animator: ValueAnimator? = null
     private var idleIndex = 0
     private var shown = 0
+    private var form = 0
     private val slop = ViewConfiguration.get(context).scaledTouchSlop
     private val taps = GestureDetector(context, object : GestureDetector.SimpleOnGestureListener() {
         override fun onDown(e: MotionEvent) = true
@@ -153,6 +157,14 @@ internal class PetWindow(
     }
 
     private fun show(action: String) {
+        if (importedForms != null) {
+            val folder = File(context.filesDir, "pet-packs/$id")
+            val image = File(folder, "${form}_$action").takeIf { it.isFile }
+                ?: File(folder, "${form}_idle1")
+            images.load(image).signature(ObjectKey(image.lastModified()))
+                .override(200, 200).dontTransform().into(sprite)
+            return
+        }
         images.asGif().load("file:///android_asset/flutter_assets/assets/characters/$id/$action.gif")
             .override(200, 200).dontTransform().into(sprite)
     }
@@ -200,6 +212,8 @@ internal class PetWindow(
             place(x + (dx * fraction).roundToInt(), y + (dy * fraction).roundToInt())
             if (fraction >= 1f) {
                 animator = null
+                // A full six-action set per form. Rotation and resizing don't switch forms.
+                if (importedForms == 2) form = 1 - form
                 idle()
             }
         }
