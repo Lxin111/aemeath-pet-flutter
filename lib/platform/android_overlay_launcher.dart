@@ -1,7 +1,5 @@
-import 'dart:io';
-
 import 'package:flutter/material.dart';
-import 'package:flutter_overlay_window/flutter_overlay_window.dart';
+import 'package:flutter/services.dart';
 
 import '../l10n/app_localizations.dart';
 import '../models/app_settings.dart';
@@ -28,6 +26,7 @@ class _AndroidOverlayLauncherState extends State<AndroidOverlayLauncher>
   bool overlayActive = false;
   bool hasPermission = false;
   bool _isChangingOverlay = false;
+  static const _channel = MethodChannel('aemeath/pets');
 
   @override
   void initState() {
@@ -47,62 +46,59 @@ class _AndroidOverlayLauncherState extends State<AndroidOverlayLauncher>
   @override
   void didChangeAppLifecycleState(AppLifecycleState state) {
     if (state == AppLifecycleState.resumed) {
-      // no-op: user starts overlay manually
       _refreshOverlayState();
-      _shareOverlayApplyData();
     }
   }
 
-  @override
-  void didChangeMetrics() {
-    _shareOverlayApplyData();
+  Map<String, dynamic> _configuration() {
+    final settings = widget.controller.value;
+    final l10n = AppLocalizations.of(context)!;
+    return {
+      'ids': settings.activeIds,
+      'sizeDp': settings.androidOverlaySize,
+      'speed': settings.mobileRoamSpeed,
+      'clickThrough': settings.clickThrough,
+      'debug': settings.showOverlayDebug,
+      'title': l10n.overlayNotificationTitle,
+      'text': l10n.overlayNotificationContent,
+    };
   }
 
-  void _onSettingsChanged() {
-    _shareOverlayApplyData();
+  void _showError(PlatformException error) {
+    debugPrint('Pet overlay: $error');
+    if (!mounted) return;
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(content: Text(AppLocalizations.of(context)!.overlayFailed)),
+    );
+  }
+
+  Future<void> _onSettingsChanged() async {
+    if (!overlayActive || _isChangingOverlay) return;
+    try {
+      await _channel.invokeMethod<void>('apply', _configuration());
+    } on PlatformException catch (error) {
+      _showError(error);
+      await _refreshOverlayState();
+    }
   }
 
   Future<void> _startOverlay() async {
-    if (!Platform.isAndroid || _isChangingOverlay) return;
+    if (_isChangingOverlay) return;
     setState(() => _isChangingOverlay = true);
     try {
-      final granted = await FlutterOverlayWindow.isPermissionGranted();
-      if (!granted) {
-        await FlutterOverlayWindow.requestPermission();
-      }
-      final allowed = await FlutterOverlayWindow.isPermissionGranted();
-      if (!mounted) return;
-      if (!allowed) {
-        setState(() {
-          hasPermission = false;
-          overlayStatus = _OverlayStatus.permissionNotGranted;
-        });
+      if (!hasPermission) {
+        await _channel.invokeMethod<void>('requestPermission');
         return;
       }
-      hasPermission = true;
-
-      final l10n = AppLocalizations.of(context)!;
-      final mq = MediaQuery.of(context);
-      await FlutterOverlayWindow.showOverlay(
-        alignment: OverlayAlignment.topLeft,
-        height: widget.controller.value.androidOverlaySize.toInt(),
-        width: widget.controller.value.androidOverlaySize.toInt(),
-        enableDrag: true,
-        flag: widget.controller.value.clickThrough
-            ? OverlayFlag.clickThrough
-            : OverlayFlag.defaultFlag,
-        overlayTitle: l10n.overlayNotificationTitle,
-        overlayContent: l10n.overlayNotificationContent,
-        startPosition: OverlayPosition(mq.padding.left, mq.padding.top),
-      );
-      overlayActive = true;
-      await Future<void>.delayed(const Duration(milliseconds: 200));
-      await _shareOverlayApplyData();
-
+      await _channel.invokeMethod<void>('start', _configuration());
       if (!mounted) return;
       setState(() {
+        overlayActive = true;
         overlayStatus = _OverlayStatus.running;
       });
+    } on PlatformException catch (error) {
+      _showError(error);
+      await _refreshOverlayState();
     } finally {
       if (mounted) {
         setState(() => _isChangingOverlay = false);
@@ -114,13 +110,15 @@ class _AndroidOverlayLauncherState extends State<AndroidOverlayLauncher>
     if (_isChangingOverlay) return;
     setState(() => _isChangingOverlay = true);
     try {
-      await FlutterOverlayWindow.closeOverlay();
+      await _channel.invokeMethod<void>('stop');
       overlayActive = false;
       if (mounted) {
         setState(() {
           overlayStatus = _OverlayStatus.stopped;
         });
       }
+    } on PlatformException catch (error) {
+      _showError(error);
     } finally {
       if (mounted) {
         setState(() => _isChangingOverlay = false);
@@ -129,10 +127,10 @@ class _AndroidOverlayLauncherState extends State<AndroidOverlayLauncher>
   }
 
   Future<void> _refreshOverlayState() async {
-    if (!Platform.isAndroid) return;
-    final allowed = await FlutterOverlayWindow.isPermissionGranted();
-    final active = await FlutterOverlayWindow.isActive();
+    final state = await _channel.invokeMethod<String>('status');
     if (!mounted) return;
+    final allowed = state != 'denied';
+    final active = state == 'running';
     setState(() {
       hasPermission = allowed;
       overlayActive = active;
@@ -141,35 +139,6 @@ class _AndroidOverlayLauncherState extends State<AndroidOverlayLauncher>
           : active
               ? _OverlayStatus.running
               : _OverlayStatus.stopped;
-    });
-  }
-
-  Future<void> _shareOverlayApplyData() async {
-    if (!Platform.isAndroid) return;
-    final active = overlayActive || await FlutterOverlayWindow.isActive();
-    if (!active || !mounted) return;
-    final view = View.of(context);
-    final size = view.physicalSize / view.devicePixelRatio;
-    final padding = EdgeInsets.fromViewPadding(
-      view.padding,
-      view.devicePixelRatio,
-    );
-    final fullWidth = size.width + padding.left + padding.right;
-    final fullHeight = size.height + padding.top + padding.bottom;
-    final current = widget.controller.value;
-    await FlutterOverlayWindow.shareData({
-      'type': 'apply',
-      'mobileRoamSpeed': current.mobileRoamSpeed,
-      'androidOverlayScale': current.androidOverlayScale,
-      'characterId': current.characterId,
-      'showOverlayDebug': current.showOverlayDebug,
-      'clickThrough': current.clickThrough,
-      'screenWidth': fullWidth,
-      'screenHeight': fullHeight,
-      'padLeft': padding.left,
-      'padTop': padding.top,
-      'padRight': padding.right,
-      'padBottom': padding.bottom,
     });
   }
 
@@ -189,7 +158,7 @@ class _AndroidOverlayLauncherState extends State<AndroidOverlayLauncher>
         actions: [
           IconButton(
             icon: const Icon(Icons.settings),
-            onPressed: () {
+            onPressed: _isChangingOverlay ? null : () {
               Navigator.of(context).push(
                 MaterialPageRoute(
                   builder: (_) => SettingsPage(

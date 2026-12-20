@@ -22,6 +22,8 @@ jobs:
           channel: 'stable'
       - name: Flutter pub get
         run: flutter pub get
+      - name: Test settings and overlay controls
+        run: flutter test
       - name: Build Android APK
         run: flutter build apk --release
       - name: Upload Android artifact

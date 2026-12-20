@@ -1,7 +1,6 @@
 import 'dart:io';
 
 import 'package:flutter/foundation.dart';
-import 'package:flutter_overlay_window/flutter_overlay_window.dart';
 import 'package:launch_at_startup/launch_at_startup.dart';
 import 'package:package_info_plus/package_info_plus.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -9,7 +8,9 @@ import 'package:shared_preferences/shared_preferences.dart';
 import 'pet_character.dart';
 
 const double basePetSize = 100.0;
-const double baseAndroidOverlaySize = 50.0;
+const double baseAndroidOverlaySize = 100.0; // dp, converted once by Android.
+const double minOverlayScale = 0.5;
+const double maxOverlayScale = 2.0;
 
 class AppSettings {
   const AppSettings({
@@ -22,6 +23,8 @@ class AppSettings {
     required this.launchAtStartup,
     required this.languageCode,
     this.characterId = PetCharacter.defaultId,
+    this.multiPet = false,
+    this.companions = const [],
   });
 
   final double petScale;
@@ -33,6 +36,10 @@ class AppSettings {
   final bool launchAtStartup;
   final String languageCode;
   final String characterId;
+  final bool multiPet;
+  final List<String> companions;
+
+  List<String> get activeIds => [characterId, if (multiPet) ...companions];
 
   PetCharacter get character => PetCharacter.byId(characterId);
 
@@ -45,6 +52,8 @@ class AppSettings {
     AppSettings fallback = defaults,
   }) {
     final languageCode = map['languageCode'];
+    final primary = _characterIdOr(map['characterId'], fallback.characterId);
+    final others = map['companions'];
     return AppSettings(
       petScale: _positiveDoubleOr(map['petScale'], fallback.petScale),
       desktopRoamSpeed:
@@ -62,8 +71,13 @@ class AppSettings {
           languageCode == '' || languageCode == 'en' || languageCode == 'zh'
               ? languageCode as String
               : fallback.languageCode,
-      characterId:
-          _characterIdOr(map['characterId'], fallback.characterId),
+      characterId: primary,
+      multiPet: _boolOr(map['multiPet'], fallback.multiPet),
+      companions: List.unmodifiable(
+        (others is List ? others.whereType<String>() : fallback.companions)
+            .where((id) => id != primary && PetCharacter.isKnown(id))
+            .toSet(),
+      ),
     );
   }
 
@@ -86,6 +100,8 @@ class AppSettings {
         'launchAtStartup': launchAtStartup,
         'languageCode': languageCode,
         'characterId': characterId,
+        'multiPet': multiPet,
+        'companions': companions,
       };
 
   AppSettings copyWith({
@@ -98,6 +114,8 @@ class AppSettings {
     bool? launchAtStartup,
     String? languageCode,
     String? characterId,
+    bool? multiPet,
+    List<String>? companions,
   }) {
     return AppSettings(
       petScale: petScale ?? this.petScale,
@@ -109,6 +127,8 @@ class AppSettings {
       launchAtStartup: launchAtStartup ?? this.launchAtStartup,
       languageCode: languageCode ?? this.languageCode,
       characterId: characterId ?? this.characterId,
+      multiPet: multiPet ?? this.multiPet,
+      companions: companions ?? this.companions,
     );
   }
 
@@ -136,7 +156,9 @@ class AppSettings {
           clickThrough == other.clickThrough &&
           launchAtStartup == other.launchAtStartup &&
           languageCode == other.languageCode &&
-          characterId == other.characterId;
+          characterId == other.characterId &&
+          multiPet == other.multiPet &&
+          listEquals(companions, other.companions);
 
   @override
   int get hashCode => Object.hash(
@@ -149,6 +171,8 @@ class AppSettings {
         launchAtStartup,
         languageCode,
         characterId,
+        multiPet,
+        Object.hashAll(companions),
       );
 }
 
@@ -165,9 +189,16 @@ class SettingsController extends ValueNotifier<AppSettings> {
   static const _keyLaunchAtStartup = 'launchAtStartup';
   static const _keyLanguageCode = 'languageCode';
   static const _keyCharacterId = 'characterId';
+  static const _keySelection = 'activePetIds';
+  static const _keyMulti = 'multiPet';
 
   Future<void> load() async {
     final prefs = await SharedPreferences.getInstance();
+    final ids = (prefs.getStringList(_keySelection) ?? const <String>[])
+        .where(PetCharacter.isKnown).toSet();
+    if (ids.isEmpty) {
+      ids.add(PetCharacter.byId(prefs.getString(_keyCharacterId)).id);
+    }
     value = AppSettings(
       petScale: prefs.getDouble(_keyPetScale) ?? AppSettings.defaults.petScale,
       desktopRoamSpeed: prefs.getDouble(_keyDesktopSpeed) ??
@@ -182,20 +213,18 @@ class SettingsController extends ValueNotifier<AppSettings> {
       launchAtStartup: prefs.getBool(_keyLaunchAtStartup) ??
           AppSettings.defaults.launchAtStartup,
       languageCode: _loadLanguageCode(prefs),
-      characterId: PetCharacter.byId(prefs.getString(_keyCharacterId)).id,
+      characterId: ids.first,
+      multiPet: prefs.getBool(_keyMulti) ?? false,
+      companions: List.unmodifiable(ids.skip(1)),
     );
   }
 
   double _loadOverlayScale(SharedPreferences prefs) {
     final storedScale = prefs.getDouble(_keyOverlayScale);
-    if (storedScale != null) {
-      return storedScale;
-    }
     final legacySize = prefs.getDouble(_keyOverlaySizeLegacy);
-    if (legacySize != null && legacySize > 0) {
-      return legacySize / baseAndroidOverlaySize;
-    }
-    return AppSettings.defaults.androidOverlayScale;
+    final scale = storedScale ?? (legacySize ?? baseAndroidOverlaySize) / baseAndroidOverlaySize;
+    if (!scale.isFinite || scale < minOverlayScale) return 1.0;
+    return scale.clamp(minOverlayScale, maxOverlayScale).toDouble();
   }
 
   String _loadLanguageCode(SharedPreferences prefs) {
@@ -230,16 +259,13 @@ class SettingsController extends ValueNotifier<AppSettings> {
     value = value.copyWith(mobileRoamSpeed: speed);
     final prefs = await SharedPreferences.getInstance();
     await prefs.setDouble(_keyMobileSpeed, speed);
-    await FlutterOverlayWindow.shareData(
-        {'type': 'apply', 'mobileRoamSpeed': speed});
   }
 
   Future<void> setAndroidOverlayScale(double scale) async {
+    scale = scale.clamp(minOverlayScale, maxOverlayScale).toDouble();
     value = value.copyWith(androidOverlayScale: scale);
     final prefs = await SharedPreferences.getInstance();
     await prefs.setDouble(_keyOverlayScale, scale);
-    await FlutterOverlayWindow.shareData(
-        {'type': 'apply', 'androidOverlayScale': scale});
   }
 
   Future<void> setShowOverlayDebug(bool enabled) async {
@@ -277,17 +303,32 @@ class SettingsController extends ValueNotifier<AppSettings> {
     }
   }
 
-  Future<void> setCharacterId(String id) async {
-    final character = PetCharacter.byId(id);
-    if (value.characterId == character.id) return;
-    value = value.copyWith(characterId: character.id);
+  Future<void> setMultiPet(bool enabled) async {
+    value = value.copyWith(multiPet: enabled);
     final prefs = await SharedPreferences.getInstance();
-    await prefs.setString(_keyCharacterId, character.id);
-    if (Platform.isAndroid) {
-      await FlutterOverlayWindow.shareData({
-        'type': 'apply',
-        'characterId': character.id,
-      });
+    await prefs.setBool(_keyMulti, enabled);
+  }
+
+  Future<void> setCharacterId(String id) async {
+    if (!PetCharacter.isKnown(id)) return;
+    final ids = value.activeIds;
+    if (value.multiPet) {
+      if (ids.contains(id)) {
+        if (ids.length == 1) return;
+        ids.remove(id);
+      } else {
+        ids.add(id);
+      }
+    } else {
+      if (value.characterId == id) return;
+      ids[0] = id;
+      ids.addAll(value.companions.where((other) => other != id));
     }
+    value = value.copyWith(
+      characterId: ids.first,
+      companions: List.unmodifiable(ids.skip(1)),
+    );
+    final prefs = await SharedPreferences.getInstance();
+    await prefs.setStringList(_keySelection, ids);
   }
 }

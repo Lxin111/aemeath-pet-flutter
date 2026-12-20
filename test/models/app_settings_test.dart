@@ -1,8 +1,40 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:aemeath_pet/models/app_settings.dart';
 import 'package:aemeath_pet/models/pet_character.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
 void main() {
+  TestWidgetsFlutterBinding.ensureInitialized();
+
+  test('migrates a tiny overlay and persists single and multiple selections', () async {
+    SharedPreferences.setMockInitialValues({
+      'androidOverlayScale': 0.1,
+      'characterId': 'hiyuki',
+    });
+    final controller = SettingsController();
+    await controller.load();
+    expect(controller.value.androidOverlaySize, 100);
+    expect(controller.value.activeIds, ['hiyuki']);
+    await controller.setCharacterId('jinhsi');
+    expect(controller.value.activeIds, ['jinhsi']);
+    await controller.setMultiPet(true);
+    for (final id in ['shorekeeper', 'phrolova', 'hiyuki', 'aemeath']) {
+      await controller.setCharacterId(id);
+    }
+    await controller.setAndroidOverlayScale(1.6);
+    final restored = SettingsController();
+    await restored.load();
+    expect(restored.value.androidOverlaySize, 160);
+    expect(restored.value.activeIds, ['jinhsi', 'shorekeeper', 'phrolova', 'hiyuki', 'aemeath']);
+    await restored.setMultiPet(false);
+    expect(restored.value.activeIds, ['jinhsi']);
+    await restored.setMultiPet(true);
+    for (final id in restored.value.activeIds) {
+      await restored.setCharacterId(id);
+    }
+    expect(restored.value.activeIds, ['aemeath']);
+  });
+
   group('AppSettings', () {
     test('round-trips through a map', () {
       const settings = AppSettings(

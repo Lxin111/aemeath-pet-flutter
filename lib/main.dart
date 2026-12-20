@@ -2,9 +2,7 @@ import 'dart:async';
 import 'dart:io';
 import 'dart:math';
 
-import 'package:aemeath_screen/aemeath_screen.dart';
 import 'package:flutter/material.dart';
-import 'package:flutter_overlay_window/flutter_overlay_window.dart';
 import 'package:multi_window_manager/multi_window_manager.dart'
     hide screenRetriever;
 import 'package:screen_retriever/screen_retriever.dart';
@@ -47,16 +45,6 @@ Future<void> main(List<String> args) async {
   } else {
     runApp(const AemeathPetApp());
   }
-}
-
-bool isOverlayApp = false;
-
-@pragma('vm:entry-point')
-Future<void> overlayMain() async {
-  WidgetsFlutterBinding.ensureInitialized();
-  isOverlayApp = true;
-  await settingsController.load();
-  runApp(const AemeathOverlayApp());
 }
 
 int _parseWindowId(List<String> args) =>
@@ -177,36 +165,6 @@ class _AemeathPetAppState extends State<AemeathPetApp> {
   }
 }
 
-class AemeathOverlayApp extends StatelessWidget {
-  const AemeathOverlayApp({super.key});
-
-  @override
-  Widget build(BuildContext context) {
-    return ValueListenableBuilder<AppSettings>(
-      valueListenable: settingsController,
-      builder: (context, settings, _) {
-        final locale = effectiveAppLocale(
-          languageCode: settings.languageCode,
-          systemLocale: WidgetsBinding.instance.platformDispatcher.locale,
-        );
-        final l10n = lookupAppLocalizations(locale);
-        return MaterialApp(
-          debugShowCheckedModeBanner: false,
-          title: l10n.appTitleOverlay,
-          locale: locale,
-          localizationsDelegates: AppLocalizations.localizationsDelegates,
-          supportedLocales: AppLocalizations.supportedLocales,
-          theme: ThemeData(
-            scaffoldBackgroundColor: Colors.transparent,
-            canvasColor: Colors.transparent,
-          ),
-          home: PetStage(controller: settingsController),
-        );
-      },
-    );
-  }
-}
-
 class PetStage extends StatefulWidget {
   const PetStage({super.key, required this.controller});
 
@@ -225,23 +183,12 @@ class _PetStageState extends State<PetStage> {
   late String currentGif;
   Timer? idleTimer;
   int _moveGeneration = 0;
-  StreamSubscription<dynamic>? overlaySubscription;
-  Timer? overlayPosTimer;
-  Size? overlayScreenSize;
-  EdgeInsets? overlayPadding;
   bool isDragging = false;
   bool isMoving = false;
   bool faceLeft = false;
   Offset? screenOrigin;
   Size? screenSize;
   AppSettings? lastSettings;
-  Offset overlayPosition = Offset.zero;
-  String? overlayOrientation;
-  Offset? portraitOverlayPosition;
-  Offset? landscapeOverlayPosition;
-  StreamSubscription<AemeathScreenMetrics>? screenMetricsSubscription;
-  Future<void> _metricsQueue = Future<void>.value();
-  bool hasNativeScreenMetrics = false;
 
   @override
   void initState() {
@@ -249,11 +196,6 @@ class _PetStageState extends State<PetStage> {
     currentGif = character.idle1;
     _startIdleLoop();
     _initDesktopBounds();
-    _startOverlayListener();
-    if (Platform.isAndroid && isOverlayApp) {
-      _initAndroidScreenMetrics();
-      _updateOverlayPosTimer(settings.showOverlayDebug);
-    }
     lastSettings = settings;
     widget.controller.addListener(_onSettingsChanged);
   }
@@ -262,189 +204,8 @@ class _PetStageState extends State<PetStage> {
   void dispose() {
     idleTimer?.cancel();
     _moveGeneration += 1;
-    overlaySubscription?.cancel();
-    overlayPosTimer?.cancel();
-    screenMetricsSubscription?.cancel();
     widget.controller.removeListener(_onSettingsChanged);
     super.dispose();
-  }
-
-  void _startOverlayListener() {
-    if (!(Platform.isAndroid && isOverlayApp)) return;
-    overlaySubscription?.cancel();
-    overlaySubscription =
-        FlutterOverlayWindow.overlayListener.listen((dynamic message) async {
-      if (message is! Map) return;
-      if (message['type'] != 'apply') return;
-      final current = widget.controller.value;
-      final mobileSpeed = (message['mobileRoamSpeed'] as num?)?.toDouble();
-      final overlayScale = (message['androidOverlayScale'] as num?)?.toDouble();
-      final characterId = message['characterId'];
-      final showDebug = _parseBool(message['showOverlayDebug']);
-      final clickThrough = _parseBool(message['clickThrough']);
-      final screenWidth = (message['screenWidth'] as num?)?.toDouble();
-      final screenHeight = (message['screenHeight'] as num?)?.toDouble();
-      final padLeft = (message['padLeft'] as num?)?.toDouble();
-      final padTop = (message['padTop'] as num?)?.toDouble();
-      final padRight = (message['padRight'] as num?)?.toDouble();
-      final padBottom = (message['padBottom'] as num?)?.toDouble();
-
-      if (overlayScale != null) {
-        final overlaySize = baseAndroidOverlaySize * overlayScale;
-        await FlutterOverlayWindow.resizeOverlay(
-          overlaySize.toInt(),
-          overlaySize.toInt(),
-          true,
-        );
-      }
-      if (!mounted) return;
-      if (clickThrough != null && clickThrough != current.clickThrough) {
-        await FlutterOverlayWindow.updateFlag(
-          clickThrough ? OverlayFlag.clickThrough : OverlayFlag.defaultFlag,
-        );
-      }
-      if (!mounted) return;
-
-      final next = current.copyWith(
-        mobileRoamSpeed: mobileSpeed ?? current.mobileRoamSpeed,
-        androidOverlayScale: overlayScale ?? current.androidOverlayScale,
-        showOverlayDebug: showDebug ?? current.showOverlayDebug,
-        clickThrough: clickThrough ?? current.clickThrough,
-        characterId: characterId is String
-            ? PetCharacter.byId(characterId).id
-            : current.characterId,
-      );
-      if (!hasNativeScreenMetrics &&
-          screenWidth != null &&
-          screenHeight != null) {
-        overlayScreenSize = Size(screenWidth, screenHeight);
-      }
-      if (!hasNativeScreenMetrics &&
-          padLeft != null &&
-          padTop != null &&
-          padRight != null &&
-          padBottom != null) {
-        overlayPadding = EdgeInsets.fromLTRB(
-          padLeft,
-          padTop,
-          padRight,
-          padBottom,
-        );
-      }
-      if (next != current) {
-        widget.controller.value = next;
-      }
-      await _ensureOverlayWithinBounds();
-      _updateOverlayPosTimer(next.showOverlayDebug);
-      if (next.showOverlayDebug) {
-        setState(() {});
-      }
-    });
-  }
-
-  Future<void> _initAndroidScreenMetrics() async {
-    if (!(Platform.isAndroid && isOverlayApp)) return;
-    try {
-      final metrics = await AemeathScreen.getMetrics();
-      if (!mounted) return;
-      hasNativeScreenMetrics = true;
-      await _applyAndroidScreenMetrics(metrics, initial: true);
-      screenMetricsSubscription = AemeathScreen.onMetricsChanged.listen(
-        (next) {
-          // Serialize updates: rotation events can arrive in bursts.
-          _metricsQueue = _metricsQueue
-              .then((_) => _applyAndroidScreenMetrics(next))
-              .catchError((Object _) {});
-        },
-        onError: (_) {},
-      );
-    } catch (_) {
-      // Keep the size pushed by the launcher as a fallback.
-    }
-  }
-
-  Future<void> _applyAndroidScreenMetrics(
-    AemeathScreenMetrics metrics, {
-    bool initial = false,
-  }) async {
-    if (!mounted) return;
-    final previousOrientation = overlayOrientation;
-    final nextOrientation = metrics.orientation;
-    final orientationChanged = !initial &&
-        previousOrientation != null &&
-        previousOrientation != nextOrientation;
-
-    if (orientationChanged) {
-      _stopRoam();
-      try {
-        final current = await FlutterOverlayWindow.getOverlayPosition();
-        _rememberAndroidPosition(
-          previousOrientation,
-          Offset(current.x, current.y),
-        );
-      } catch (_) {}
-    }
-
-    overlayOrientation = nextOrientation;
-    overlayScreenSize = Size(metrics.width, metrics.height);
-    overlayPadding = EdgeInsets.fromLTRB(
-      metrics.left,
-      metrics.top,
-      metrics.right,
-      metrics.bottom,
-    );
-
-    if (orientationChanged) {
-      await _restoreAndroidPosition(nextOrientation);
-    } else if (!initial) {
-      // Same orientation but the display area changed (foldable, split
-      // screen, navigation mode switch): keep the pet inside the bounds.
-      await _ensureOverlayWithinBounds();
-    }
-    if (!mounted) return;
-    setState(() {});
-  }
-
-  void _rememberAndroidPosition(String? orientation, Offset position) {
-    if (orientation == 'landscape') {
-      landscapeOverlayPosition = position;
-    } else if (orientation == 'portrait') {
-      portraitOverlayPosition = position;
-    }
-  }
-
-  Offset _clampToUsable(Offset position, Rect usable) => Offset(
-        position.dx.clamp(usable.left, usable.left + usable.width).toDouble(),
-        position.dy.clamp(usable.top, usable.top + usable.height).toDouble(),
-      );
-
-  Future<void> _restoreAndroidPosition(String orientation) async {
-    final screen = overlayScreenSize;
-    if (screen == null) return;
-    final usable = _getAndroidUsableArea(screen, settings.androidOverlaySize);
-    final remembered = orientation == 'landscape'
-        ? landscapeOverlayPosition
-        : portraitOverlayPosition;
-    Offset target;
-    if (remembered != null) {
-      target = _clampToUsable(remembered, usable);
-    } else {
-      try {
-        final current = await FlutterOverlayWindow.getOverlayPosition();
-        target = _clampToUsable(Offset(current.x, current.y), usable);
-      } catch (_) {
-        target = Offset(usable.left, usable.top);
-      }
-    }
-    try {
-      await FlutterOverlayWindow.moveOverlay(
-        OverlayPosition(target.dx, target.dy),
-      );
-    } catch (_) {}
-    if (!mounted) return;
-    setState(() {
-      overlayPosition = target;
-    });
   }
 
   Future<void> _onSettingsChanged() async {
@@ -469,8 +230,6 @@ class _PetStageState extends State<PetStage> {
         _startIdleLoop();
       }
     }
-
-    // Android overlay size is applied from the overlay process on Apply.
 
     if (!mounted) return;
     setState(() {});
@@ -550,8 +309,6 @@ class _PetStageState extends State<PetStage> {
     try {
       if (Platform.isWindows || Platform.isMacOS) {
         await _roamDesktop();
-      } else if (Platform.isAndroid && isOverlayApp) {
-        await _roamAndroidOverlay();
       }
     } finally {
       if (mounted && generation == _moveGeneration && !isDragging) {
@@ -585,135 +342,6 @@ class _PetStageState extends State<PetStage> {
       next,
       speedPxPerSec: settings.desktopRoamSpeed,
       move: MultiWindowManager.current.setPosition,
-    );
-  }
-
-  Future<void> _roamAndroidOverlay() async {
-    if (isDragging) return;
-    final overlaySize = settings.androidOverlaySize;
-    final screenSize = overlayScreenSize ??
-        (WidgetsBinding.instance.platformDispatcher.views.first.physicalSize /
-            WidgetsBinding
-                .instance.platformDispatcher.views.first.devicePixelRatio);
-    final orientation = overlayOrientation ??
-        (screenSize.width > screenSize.height ? 'landscape' : 'portrait');
-    final usable = _getAndroidUsableArea(screenSize, overlaySize);
-    var next = Offset(
-      usable.left + _random.nextDouble() * usable.width,
-      usable.top + _random.nextDouble() * usable.height,
-    );
-
-    final generation = _moveGeneration;
-    final current = await FlutterOverlayWindow.getOverlayPosition();
-    if (!mounted || generation != _moveGeneration) return;
-    final start = Offset(current.x, current.y);
-    setState(() {
-      currentGif = character.moveAsset;
-      faceLeft = next.dx < start.dx;
-      overlayPosition = start;
-    });
-
-    final completed = await _animateOverlayTo(
-      start,
-      next,
-      speedPxPerSec: settings.mobileRoamSpeed,
-    );
-    if (!mounted ||
-        isDragging ||
-        overlayOrientation != orientation ||
-        !completed) {
-      return;
-    }
-    setState(() {
-      overlayPosition = next;
-    });
-    _rememberAndroidPosition(orientation, next);
-  }
-
-  Rect _getAndroidUsableArea(Size screenSize, double overlaySize) {
-    final padding = overlayPadding ?? EdgeInsets.zero;
-    final left = padding.left;
-    final top = padding.top;
-    final right = padding.right;
-    final bottom = padding.bottom;
-    final maxWidth = max(0.0, screenSize.width - left - right - overlaySize);
-    final maxHeight = max(0.0, screenSize.height - top - bottom - overlaySize);
-    return Rect.fromLTWH(left, top, maxWidth, maxHeight);
-  }
-
-  Future<void> _ensureOverlayWithinBounds() async {
-    if (!(Platform.isAndroid && isOverlayApp)) return;
-    final overlaySize = settings.androidOverlaySize;
-    final screen = overlayScreenSize ??
-        (WidgetsBinding.instance.platformDispatcher.views.first.physicalSize /
-            WidgetsBinding
-                .instance.platformDispatcher.views.first.devicePixelRatio);
-    final usable = _getAndroidUsableArea(screen, overlaySize);
-    final current = await FlutterOverlayWindow.getOverlayPosition();
-    final clamped = _clampToUsable(
-      Offset(current.x.toDouble(), current.y.toDouble()),
-      usable,
-    );
-    if (clamped.dx == current.x && clamped.dy == current.y) return;
-    await FlutterOverlayWindow.moveOverlay(
-      OverlayPosition(clamped.dx, clamped.dy),
-    );
-    _rememberAndroidPosition(overlayOrientation, clamped);
-    if (settings.showOverlayDebug && mounted) {
-      setState(() {
-        overlayPosition = clamped;
-      });
-    }
-  }
-
-  Future<void> _syncOverlayPosition() async {
-    try {
-      final currentPos = await FlutterOverlayWindow.getOverlayPosition();
-      if (!mounted) return;
-      setState(() {
-        overlayPosition = Offset(currentPos.x, currentPos.y);
-      });
-    } catch (_) {}
-  }
-
-  void _updateOverlayPosTimer(bool enabled) {
-    if (!enabled) {
-      overlayPosTimer?.cancel();
-      overlayPosTimer = null;
-      return;
-    }
-    overlayPosTimer?.cancel();
-    overlayPosTimer = Timer.periodic(const Duration(milliseconds: 200), (_) {
-      _syncOverlayPosition();
-    });
-    _syncOverlayPosition();
-  }
-
-  bool? _parseBool(dynamic value) {
-    if (value is bool) return value;
-    if (value is num) return value != 0;
-    return null;
-  }
-
-  Future<bool> _animateOverlayTo(
-    Offset start,
-    Offset target, {
-    required double speedPxPerSec,
-  }) {
-    return _animateTo(
-      start,
-      target,
-      speedPxPerSec: speedPxPerSec,
-      move: (position) => FlutterOverlayWindow.moveOverlay(
-        OverlayPosition(position.dx, position.dy),
-      ),
-      onMoved: (position) {
-        if (mounted && settings.showOverlayDebug) {
-          setState(() {
-            overlayPosition = position;
-          });
-        }
-      },
     );
   }
 
@@ -760,11 +388,7 @@ class _PetStageState extends State<PetStage> {
 
   @override
   Widget build(BuildContext context) {
-    final view = View.of(context);
-    final size = view.physicalSize / view.devicePixelRatio;
-    final petSize = (Platform.isAndroid && isOverlayApp)
-        ? settings.androidOverlaySize
-        : settings.petSize;
+    final petSize = settings.petSize;
     final pet = GestureDetector(
       onPanStart: _onPanStart,
       onPanUpdate: _onPanUpdate,
@@ -791,88 +415,7 @@ class _PetStageState extends State<PetStage> {
 
     return Scaffold(
       backgroundColor: Colors.transparent,
-      body: Stack(
-        children: [
-          Center(child: pet),
-          if (Platform.isAndroid && isOverlayApp && settings.showOverlayDebug)
-            IgnorePointer(
-              child: Align(
-                alignment: Alignment.topLeft,
-                child: _OverlayDebugText(
-                  position: overlayPosition,
-                  usable: _getAndroidUsableArea(
-                    overlayScreenSize ?? size,
-                    settings.androidOverlaySize,
-                  ),
-                  screenSize: overlayScreenSize ?? size,
-                  overlaySize: settings.androidOverlaySize,
-                  hasScreenInfo: overlayScreenSize != null,
-                  orientation: overlayOrientation,
-                ),
-              ),
-            ),
-        ],
-      ),
-    );
-  }
-}
-
-class _OverlayDebugText extends StatelessWidget {
-  const _OverlayDebugText({
-    required this.position,
-    required this.usable,
-    required this.screenSize,
-    required this.overlaySize,
-    required this.hasScreenInfo,
-    required this.orientation,
-  });
-
-  final Offset position;
-  final Rect usable;
-  final Size screenSize;
-  final double overlaySize;
-  final bool hasScreenInfo;
-  final String? orientation;
-
-  @override
-  Widget build(BuildContext context) {
-    final l10n = AppLocalizations.of(context)!;
-    final orientationLabel = orientation == 'landscape'
-        ? 'L'
-        : orientation == 'portrait'
-            ? 'P'
-            : '?';
-    return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 2),
-      decoration: BoxDecoration(
-        color: Colors.black.withValues(alpha: 0.6),
-        borderRadius: BorderRadius.circular(4),
-      ),
-      child: DefaultTextStyle(
-        style: const TextStyle(
-          color: Colors.white,
-          fontSize: 9,
-          height: 1.1,
-        ),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Text(
-              's ${screenSize.width.toStringAsFixed(1)}x'
-              '${screenSize.height.toStringAsFixed(1)} $orientationLabel',
-            ),
-            Text(
-              'p ${position.dx.toStringAsFixed(1)},'
-              '${position.dy.toStringAsFixed(1)}',
-            ),
-            Text(
-              'u ${usable.width.toStringAsFixed(1)}x'
-              '${usable.height.toStringAsFixed(1)}',
-            ),
-            if (!hasScreenInfo) Text(l10n.noScreenInfo),
-          ],
-        ),
-      ),
+      body: Center(child: pet),
     );
   }
 }

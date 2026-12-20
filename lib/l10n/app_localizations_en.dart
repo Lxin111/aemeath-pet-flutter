@@ -21,6 +21,15 @@ class AppLocalizationsEn extends AppLocalizations {
   String get sectionCharacter => 'Character';
 
   @override
+  String get multiPet => 'Multiple pets';
+  @override
+  String get multiPetHint => 'Tap to add or remove pets. Keep at least one selected.';
+  @override
+  String get singlePetHint => 'Tap a character to switch pets.';
+  @override
+  String get overlayFailed => 'Could not update pets. Check overlay permission and try again.';
+
+  @override
   String get sectionPetSize => 'Pet Size';
 
   @override

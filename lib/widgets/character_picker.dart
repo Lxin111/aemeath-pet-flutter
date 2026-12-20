@@ -6,13 +6,13 @@ class CharacterPicker extends StatelessWidget {
   const CharacterPicker({
     super.key,
     required this.characters,
-    required this.selectedId,
+    required this.selectedIds,
     required this.languageCode,
     required this.onSelected,
   });
 
   final List<PetCharacter> characters;
-  final String selectedId;
+  final List<String> selectedIds;
   final String languageCode;
   final ValueChanged<String> onSelected;
 
@@ -25,7 +25,7 @@ class CharacterPicker extends StatelessWidget {
         for (final character in characters)
           _CharacterTile(
             character: character,
-            selected: character.id == selectedId,
+            selected: selectedIds.contains(character.id),
             languageCode: languageCode,
             onTap: () => onSelected(character.id),
           ),
@@ -60,7 +60,7 @@ class _CharacterTile extends StatelessWidget {
         borderRadius: BorderRadius.circular(12),
         child: AnimatedContainer(
           duration: const Duration(milliseconds: 150),
-          width: 108,
+          width: 98,
           padding: const EdgeInsets.fromLTRB(8, 8, 8, 10),
           decoration: BoxDecoration(
             color: selected ? const Color(0xFFEDE5D8) : Colors.white,
@@ -75,7 +75,7 @@ class _CharacterTile extends StatelessWidget {
           child: Column(
             mainAxisSize: MainAxisSize.min,
             children: [
-              SizedBox(
+              Stack(children: [SizedBox(
                 width: 68,
                 height: 68,
                 child: Image.asset(
@@ -85,10 +85,15 @@ class _CharacterTile extends StatelessWidget {
                   filterQuality: FilterQuality.medium,
                 ),
               ),
+              if (selected)
+                const Positioned(right: 0, top: 0, child: Icon(
+                  Icons.check_circle, size: 18, color: Color(0xFF8A6D3B),
+                )),
+              ]),
               const SizedBox(height: 6),
               Text(
                 name,
-                maxLines: 1,
+                maxLines: 2,
                 overflow: TextOverflow.ellipsis,
                 style: theme.textTheme.bodyMedium?.copyWith(
                   color: Colors.black87,

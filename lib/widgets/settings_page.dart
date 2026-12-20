@@ -107,13 +107,25 @@ class _SettingsPageState extends State<SettingsPage> {
                   ),
                   _Section(
                     title: l10n.sectionCharacter,
-                    child: CharacterPicker(
-                      characters: PetCharacter.builtIn,
-                      selectedId: settings.characterId,
-                      languageCode: l10n.localeName,
-                      onSelected: (id) {
-                        widget.controller.setCharacterId(id);
-                      },
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        if (Platform.isAndroid)
+                          SwitchListTile.adaptive(
+                            contentPadding: EdgeInsets.zero,
+                            title: Text(l10n.multiPet),
+                            subtitle: Text(settings.multiPet
+                                ? l10n.multiPetHint : l10n.singlePetHint),
+                            value: settings.multiPet,
+                            onChanged: widget.controller.setMultiPet,
+                          ),
+                        CharacterPicker(
+                          characters: PetCharacter.builtIn,
+                          selectedIds: settings.activeIds,
+                          languageCode: l10n.localeName,
+                          onSelected: widget.controller.setCharacterId,
+                        ),
+                      ],
                     ),
                   ),
                   if (!Platform.isAndroid)
@@ -172,10 +184,10 @@ class _SettingsPageState extends State<SettingsPage> {
                           _SliderRow(
                             label: l10n.labelOverlaySize,
                             value: settings.androidOverlayScale,
-                            min: 0.1,
-                            max: 2.0,
-                            divisions: 19,
-                            format: (v) => '${v.toStringAsFixed(1)}x',
+                            min: minOverlayScale,
+                            max: maxOverlayScale,
+                            divisions: 15,
+                            format: (v) => '${(v * 100).round()}%',
                             onChanged: widget.controller.setAndroidOverlayScale,
                           ),
                           const SizedBox(height: 12),

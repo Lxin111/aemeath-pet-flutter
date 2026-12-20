@@ -21,6 +21,15 @@ class AppLocalizationsZh extends AppLocalizations {
   String get sectionCharacter => '角色';
 
   @override
+  String get multiPet => '多角色同屏';
+  @override
+  String get multiPetHint => '点选角色添加或移除，至少保留一个。';
+  @override
+  String get singlePetHint => '点击头像切换桌宠。';
+  @override
+  String get overlayFailed => '悬浮窗更新失败，请检查悬浮窗权限后重试。';
+
+  @override
   String get sectionPetSize => '桌宠大小';
 
   @override

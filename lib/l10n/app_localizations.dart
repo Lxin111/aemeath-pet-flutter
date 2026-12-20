@@ -121,6 +121,10 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Character'**
   String get sectionCharacter;
+  String get multiPet;
+  String get multiPetHint;
+  String get singlePetHint;
+  String get overlayFailed;
 
   /// No description provided for @sectionPetSize.
   ///
