@@ -224,7 +224,6 @@ class _PetStageState extends State<PetStage> {
 
   late String currentGif;
   Timer? idleTimer;
-  Timer? roamTimer;
   int _moveGeneration = 0;
   StreamSubscription<dynamic>? overlaySubscription;
   Timer? overlayPosTimer;
@@ -249,7 +248,7 @@ class _PetStageState extends State<PetStage> {
     super.initState();
     currentGif = character.idle1;
     _startIdleLoop();
-    _initRoamLoop();
+    _initDesktopBounds();
     _startOverlayListener();
     if (Platform.isAndroid && isOverlayApp) {
       _initAndroidScreenMetrics();
@@ -262,7 +261,6 @@ class _PetStageState extends State<PetStage> {
   @override
   void dispose() {
     idleTimer?.cancel();
-    roamTimer?.cancel();
     _moveGeneration += 1;
     overlaySubscription?.cancel();
     overlayPosTimer?.cancel();
@@ -465,8 +463,10 @@ class _PetStageState extends State<PetStage> {
     if (previous.characterId != current.characterId) {
       _moveGeneration += 1;
       isMoving = false;
-      if (!isDragging) {
-        currentGif = current.character.idle1;
+      if (isDragging) {
+        currentGif = current.character.dragAsset;
+      } else {
+        _startIdleLoop();
       }
     }
 
@@ -477,7 +477,7 @@ class _PetStageState extends State<PetStage> {
     lastSettings = current;
   }
 
-  Future<void> _initRoamLoop() async {
+  Future<void> _initDesktopBounds() async {
     if (Platform.isWindows || Platform.isMacOS) {
       final display = await screenRetriever.getPrimaryDisplay();
       final size = display.visibleSize ?? display.size;
@@ -489,27 +489,27 @@ class _PetStageState extends State<PetStage> {
       });
     }
 
-    roamTimer?.cancel();
-    roamTimer = Timer.periodic(const Duration(seconds: 6), (_) {
-      if (isDragging || isMoving) return;
-      if (Platform.isWindows || Platform.isMacOS) {
-        _roamDesktop();
-      } else if (Platform.isAndroid && isOverlayApp) {
-        _roamAndroidOverlay();
-      }
-    });
   }
 
-  void _startIdleLoop() {
+  void _startIdleLoop({bool afterMove = false}) {
     idleTimer?.cancel();
-    idleTimer = Timer.periodic(const Duration(seconds: 4), (_) {
-      if (isDragging || isMoving) return;
-      if (!mounted) return;
-      final idles = character.idleGifs;
-      final next = idles[_random.nextInt(idles.length)];
-      setState(() {
-        currentGif = next;
-      });
+    final idles = character.idleGifs;
+    // Movement resembles idle1, so show a distinct pose on arrival.
+    final first = afterMove ? 1 % idles.length : 0;
+    _setGif(idles[first]);
+    var shown = 1;
+    idleTimer = Timer.periodic(const Duration(milliseconds: 1500), (timer) {
+      if (!mounted || isDragging || isMoving) {
+        timer.cancel();
+        return;
+      }
+      if (shown == idles.length) {
+        timer.cancel();
+        _onMoveTap();
+        return;
+      }
+      _setGif(idles[(first + shown) % idles.length]);
+      shown++;
     });
   }
 
@@ -537,19 +537,27 @@ class _PetStageState extends State<PetStage> {
     }
   }
 
-  void _onPanEnd(DragEndDetails details) {
+  void _finishDrag() {
     isDragging = false;
-    _setGif(character.idle1);
+    _startIdleLoop(afterMove: true);
   }
 
-  void _onMoveTap() {
+  Future<void> _onMoveTap() async {
     if (isMoving || isDragging) return;
-    if (Platform.isWindows || Platform.isMacOS) {
-      _roamDesktop();
-      return;
-    }
-    if (Platform.isAndroid && isOverlayApp) {
-      _roamAndroidOverlay();
+    idleTimer?.cancel();
+    isMoving = true;
+    final generation = ++_moveGeneration;
+    try {
+      if (Platform.isWindows || Platform.isMacOS) {
+        await _roamDesktop();
+      } else if (Platform.isAndroid && isOverlayApp) {
+        await _roamAndroidOverlay();
+      }
+    } finally {
+      if (mounted && generation == _moveGeneration && !isDragging) {
+        isMoving = false;
+        _startIdleLoop(afterMove: true);
+      }
     }
   }
 
@@ -564,32 +572,18 @@ class _PetStageState extends State<PetStage> {
       origin.dx + _random.nextDouble() * availableWidth,
       origin.dy + _random.nextDouble() * availableHeight,
     );
+    final generation = _moveGeneration;
     final start = await MultiWindowManager.current.getPosition();
 
-    if (!mounted || isDragging) return;
+    if (!mounted || generation != _moveGeneration) return;
     setState(() {
-      isMoving = true;
       currentGif = character.moveAsset;
       faceLeft = next.dx < start.dx;
     });
-    final completed =
-        await _animateWindowTo(next, speedPxPerSec: settings.desktopRoamSpeed);
-    if (!mounted || isDragging || !completed) return;
-    setState(() {
-      isMoving = false;
-      currentGif = character.idle1;
-    });
-  }
-
-  Future<bool> _animateWindowTo(
-    Offset target, {
-    required double speedPxPerSec,
-  }) async {
-    final start = await MultiWindowManager.current.getPosition();
-    return _animateTo(
+    await _animateTo(
       start,
-      target,
-      speedPxPerSec: speedPxPerSec,
+      next,
+      speedPxPerSec: settings.desktopRoamSpeed,
       move: MultiWindowManager.current.setPosition,
     );
   }
@@ -609,11 +603,11 @@ class _PetStageState extends State<PetStage> {
       usable.top + _random.nextDouble() * usable.height,
     );
 
+    final generation = _moveGeneration;
     final current = await FlutterOverlayWindow.getOverlayPosition();
-    if (!mounted || isDragging) return;
+    if (!mounted || generation != _moveGeneration) return;
     final start = Offset(current.x, current.y);
     setState(() {
-      isMoving = true;
       currentGif = character.moveAsset;
       faceLeft = next.dx < start.dx;
       overlayPosition = start;
@@ -631,8 +625,6 @@ class _PetStageState extends State<PetStage> {
       return;
     }
     setState(() {
-      isMoving = false;
-      currentGif = character.idle1;
       overlayPosition = next;
     });
     _rememberAndroidPosition(orientation, next);
@@ -732,7 +724,7 @@ class _PetStageState extends State<PetStage> {
     required Future<void> Function(Offset position) move,
     void Function(Offset position)? onMoved,
   }) async {
-    final generation = ++_moveGeneration;
+    final generation = _moveGeneration;
     final distance = (target - start).distance;
     final safeSpeed = max(1.0, speedPxPerSec);
     final durationMs =
@@ -761,14 +753,9 @@ class _PetStageState extends State<PetStage> {
 
   void _stopRoam({bool resetGif = true}) {
     _moveGeneration += 1;
-    if (isMoving) {
-      setState(() {
-        isMoving = false;
-        if (resetGif) {
-          currentGif = character.idle1;
-        }
-      });
-    }
+    idleTimer?.cancel();
+    isMoving = false;
+    if (resetGif && !isDragging) _startIdleLoop(afterMove: true);
   }
 
   @override
@@ -781,7 +768,8 @@ class _PetStageState extends State<PetStage> {
     final pet = GestureDetector(
       onPanStart: _onPanStart,
       onPanUpdate: _onPanUpdate,
-      onPanEnd: _onPanEnd,
+      onPanEnd: (_) => _finishDrag(),
+      onPanCancel: _finishDrag,
       onDoubleTap: _onMoveTap,
       child: SizedBox(
         width: petSize,
