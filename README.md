@@ -1,85 +1,77 @@
-# Aemeath Pet - 飞行雪绒
-
 <p align="center">
-    <img src="assets/aemeath.gif" alt="aemeath gif" width="50%">
+  <img src="docs/pet-banner.png" width="100%" alt="鸣潮桌宠 Aemeath Pet · 飞行雪绒和她的伙伴们">
 </p>
 
-Early access available in Release
-抢先体验可以在Release里下载
+<p align="center">
+  <strong>11 个内置角色 · 72 个动作 · 达妮娅黑白双形态</strong><br>
+  <a href="https://github.com/Lxin111/aemeath-pet-flutter/releases/latest">最新版本</a> ·
+  <a href="#角色图鉴">角色图鉴</a> ·
+  <a href="#使用指南">使用指南</a> ·
+  <a href="#english">English</a>
+</p>
 
-### English Readme | [中文说明](#中文说明)
+选一位《鸣潮》角色陪你用电脑，或在 Android 上让几位伙伴同屏漫游。桌宠每走完一程，会停下来依次做四个动作，再去下一个地方。双击可以让它提前出发。
 
-A tiny Aemeath that lives on your screen. It roams, idles, and stays out of your way.
+## 下载 v0.2.8
 
-## What You Can Do
-- Drag Aemeath around your screen
-- Let it roam automatically with adjustable speed
-- Switch Aemeath size
-- Keep it always-on-top on desktop
-- Control it from the tray menu (desktop)
+| 平台 | 安装包 | 启动方式 |
+| :--- | :--- | :--- |
+| Android | [下载 APK](https://github.com/Lxin111/aemeath-pet-flutter/releases/download/v0.2.8/aemeath-pet-android-v0.2.8.apk) | 安装后授予悬浮窗权限，点击「启动悬浮窗」 |
+| Windows | [下载 ZIP](https://github.com/Lxin111/aemeath-pet-flutter/releases/download/v0.2.8/aemeath-pet-windows-v0.2.8.zip) | 完整解压，在解压目录中运行 `.exe` |
+| macOS | [下载 TAR.GZ](https://github.com/Lxin111/aemeath-pet-flutter/releases/download/v0.2.8/aemeath-pet-macos-v0.2.8.tar.gz) | 解压后打开 `Aemeath Pet.app` |
 
-## Platforms
-- Windows
-- macOS
-- Android (floating overlay)
+[发行记录](https://github.com/Lxin111/aemeath-pet-flutter/releases) · [v0.2.8 完整源码](https://github.com/Lxin111/aemeath-pet-flutter/tree/v0.2.8) · [角色包制作指南](https://github.com/Lxin111/aemeath-pet-flutter/blob/v0.2.8/CHARACTERS.md)
 
-## How It Works
-### Desktop
-- Aemeath runs in a frameless always-on-top window.
-- Use the tray icon for quick actions like Show/Hide, size, and speed.
+## 角色图鉴
+
+每种形态都有 **4 个待机动作、1 个移动动作和 1 个拖拽动作**。达妮娅每次抵达目的地都会切换形态。下方最后一格是 v0.2.8 新增的黑形态「八分光轮」移动效果。
+
+<table align="center">
+  <tr>
+    <td align="center" width="25%"><img src="https://raw.githubusercontent.com/Lxin111/aemeath-pet-flutter/v0.2.8/assets/characters/aemeath/idle3.gif" width="144" alt="飞行雪绒"><br><b>飞行雪绒</b><br>Aemeath</td>
+    <td align="center" width="25%"><img src="https://raw.githubusercontent.com/Lxin111/aemeath-pet-flutter/v0.2.8/assets/characters/jinhsi/idle2.gif" width="144" alt="今汐"><br><b>今汐</b><br>Jinhsi</td>
+    <td align="center" width="25%"><img src="https://raw.githubusercontent.com/Lxin111/aemeath-pet-flutter/v0.2.8/assets/characters/shorekeeper/idle3.gif" width="144" alt="守岸人"><br><b>守岸人</b><br>Shorekeeper</td>
+    <td align="center" width="25%"><img src="https://raw.githubusercontent.com/Lxin111/aemeath-pet-flutter/v0.2.8/assets/characters/hiyuki/idle3.gif" width="144" alt="绯雪"><br><b>绯雪</b><br>Hiyuki</td>
+  </tr>
+  <tr>
+    <td align="center"><img src="https://raw.githubusercontent.com/Lxin111/aemeath-pet-flutter/v0.2.8/assets/characters/phrolova/idle2.gif" width="144" alt="弗洛洛"><br><b>弗洛洛</b><br>Phrolova</td>
+    <td align="center"><img src="https://raw.githubusercontent.com/Lxin111/aemeath-pet-flutter/v0.2.8/assets/characters/chisa/idle1.gif" width="144" alt="千咲"><br><b>千咲</b><br>Chisa</td>
+    <td align="center"><img src="https://raw.githubusercontent.com/Lxin111/aemeath-pet-flutter/v0.2.8/assets/characters/phoebe/idle1.gif" width="144" alt="菲比"><br><b>菲比</b><br>Phoebe</td>
+    <td align="center"><img src="https://raw.githubusercontent.com/Lxin111/aemeath-pet-flutter/v0.2.8/assets/characters/iuno/idle2.gif" width="144" alt="尤诺"><br><b>尤诺</b><br>Iuno</td>
+  </tr>
+  <tr>
+    <td align="center"><img src="https://raw.githubusercontent.com/Lxin111/aemeath-pet-flutter/v0.2.8/assets/characters/mornye/idle1.gif" width="144" alt="莫宁"><br><b>莫宁</b><br>Mornye</td>
+    <td align="center"><img src="https://raw.githubusercontent.com/Lxin111/aemeath-pet-flutter/v0.2.8/assets/characters/cartethyia/idle1.gif" width="144" alt="卡提希娅"><br><b>卡提希娅</b><br>Cartethyia</td>
+    <td align="center"><img src="https://raw.githubusercontent.com/Lxin111/aemeath-pet-flutter/v0.2.8/assets/characters/denia/idle2.gif" width="144" alt="达妮娅白形态"><br><b>达妮娅 · 白</b><br>Denia · Light</td>
+    <td align="center"><img src="https://raw.githubusercontent.com/Lxin111/aemeath-pet-flutter/v0.2.8/assets/characters/denia/black/move.gif" width="144" alt="达妮娅黑形态 · 八分光轮"><br><b>达妮娅 · 黑</b><br>Denia · Dark</td>
+  </tr>
+</table>
+
+## 使用指南
 
 ### Android
-- Aemeath runs as a floating overlay.
-- You’ll be asked for “Display over other apps” permission.
-- Use **Start Overlay** in the app to launch it.
-- Use **Apply Settings** after changing size or speed.
 
-## Settings
-- Aemeath size (desktop)
-- Desktop roam speed
-- Mobile roam speed
-- Android overlay scale
-- Launch at startup (desktop)
-- Show overlay debug (optional)
+1. 首次打开时点 **请求权限**，允许「显示在其他应用上层」。返回应用，点 **启动悬浮窗**。
+2. 点右上角齿轮，进入 **设置 → 角色**。点头像可切换桌宠；开启 **多角色同屏** 后，再点头像可添加或移除角色。每个角色都能单独拖动，会独立选择漫游路线。
+3. 在 **移动速度** 和 **Android 悬浮窗** 中调整速度和大小（50%～200%）。设置自动保存并同步到悬浮窗。旋转手机时，桌宠会分别记住横屏和竖屏的位置。
 
-## Notes
-- The Android overlay only updates after you tap **Apply Settings**.
+**想换一个动作？** 点角色下方的「编辑动作」或「双形态动作」，选择要替换的图片。支持 GIF、PNG、WebP，单个文件不超过 8 MB，最长边不超过 2048 像素。长按带 ✎ 的图片可恢复内置动作。
 
-## 中文说明
+**拖不动桌宠？** 关闭「点击/触摸穿透」再试。开启穿透时，点击和拖动会交给下面的应用。要暂时收起所有角色，回到应用点「停止悬浮窗」。
 
-一个生活在你屏幕上的飞行雪绒，会闲逛、待机，不打扰日常使用。
+### Windows / macOS
 
-### 你可以做什么
-- 拖动小爱到任意位置
-- 自动闲逛，速度可调
-- 桌面端可调大小，安卓为悬浮窗缩放
-- 桌面端常驻置顶
-- 桌面端托盘菜单快速控制
-- 安卓悬浮窗模式运行
+桌宠在无边框置顶窗口中运行。点击系统托盘或菜单栏图标，选择 **设置** 切换角色、调整大小和速度，或开启点击穿透。菜单也可以显示、隐藏桌宠，切换开机启动或退出应用。
 
-### 支持平台
-- Windows
-- macOS
-- Android（悬浮窗）
+## English
 
-### 使用方式
-#### 桌面端
-- 以无边框置顶窗口运行
-- 通过托盘菜单进行显示/隐藏、大小和速度调整
+**Aemeath Pet** is a fan-made Wuthering Waves companion for Android, Windows and macOS. Choose from 11 bundled characters. Each stops to play four idle animations between trips. Denia alternates between light and dark forms on arrival.
 
-#### 安卓
-- 以悬浮窗形式运行
-- 首次使用需授予“显示在其他应用上层”
-- 点击 **Start Overlay** 启动悬浮窗
-- 修改大小或速度后点击 **Apply Settings** 生效
+- **[Download the latest release](https://github.com/Lxin111/aemeath-pet-flutter/releases/latest)** — APK for Android, ZIP for Windows, TAR.GZ for macOS.
+- **Android:** Grant “Display over other apps”, then tap **Start Overlay**. Open **Settings → Character** to switch pets or enable **Multiple pets**. Size and speed changes apply automatically. Each pet remembers its portrait and landscape positions separately.
+- **Desktop:** Extract the archive and launch the app. Use the tray or menu bar icon to open settings, show or hide the pet, and manage launch at startup.
+- **Interaction:** Drag to reposition or double-click/tap to roam. Turn off click-through to interact with the pet.
 
-### 设置项
-- 小爱大小（桌面端）
-- 桌面闲逛速度
-- 移动端闲逛速度
-- 安卓悬浮窗缩放
-- 开机自启动（桌面端）
-- 显示调试信息（可选）
+## 致谢 / Credits
 
-### 备注
-- 安卓悬浮窗的设置需点击 **Apply Settings** 才会更新
+基于 [NEOLEE98/aemeath-pet-flutter](https://github.com/NEOLEE98/aemeath-pet-flutter) 开发的非官方同人项目。感谢《鸣潮》社区及表情包创作者。角色与美术素材归库洛游戏及相应创作者所有，[素材来源](https://github.com/Lxin111/aemeath-pet-flutter/blob/v0.2.8/CHARACTERS.md)见角色文档。
