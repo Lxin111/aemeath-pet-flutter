@@ -12,15 +12,15 @@
 
 选一位《鸣潮》角色陪你用电脑，或在 Android 上让几位伙伴同屏漫游。桌宠每走完一程，会停下来依次做四个动作，再去下一个地方。双击可以让它提前出发。
 
-## 下载 v0.2.9
+## 下载 v0.2.10
 
 | 平台 | 安装包 | 启动方式 |
 | :--- | :--- | :--- |
-| Android | [下载 APK](https://github.com/Lxin111/aemeath-pet-flutter/releases/download/v0.2.9/aemeath-pet-android-v0.2.9.apk) | 安装后授予悬浮窗权限，点击「启动悬浮窗」 |
-| Windows | [下载 EXE 安装程序](https://github.com/Lxin111/aemeath-pet-flutter/releases/download/v0.2.9/aemeath-pet-windows-v0.2.9-setup.exe) | 双击运行安装程序，按提示完成安装，从桌面快捷方式启动 |
-| macOS | [下载 v0.2.8 TAR.GZ](https://github.com/Lxin111/aemeath-pet-flutter/releases/download/v0.2.8/aemeath-pet-macos-v0.2.8.tar.gz) | v0.2.9 的 macOS 构建未完成，先继续用 v0.2.8；解压后打开 `Aemeath Pet.app` |
+| Android | [下载 APK](https://github.com/Lxin111/aemeath-pet-flutter/releases/download/v0.2.10/aemeath-pet-android-v0.2.10.apk) | 安装后授予悬浮窗权限，点击「启动悬浮窗」 |
+| Windows | [下载 EXE 安装程序](https://github.com/Lxin111/aemeath-pet-flutter/releases/download/v0.2.10/aemeath-pet-windows-v0.2.10-setup.exe) | 双击运行安装程序，按提示完成安装，从桌面快捷方式启动 |
+| macOS | [下载 v0.2.8 TAR.GZ](https://github.com/Lxin111/aemeath-pet-flutter/releases/download/v0.2.8/aemeath-pet-macos-v0.2.8.tar.gz) | v0.2.10 的 macOS 构建未完成，先继续用 v0.2.8；解压后打开 `Aemeath Pet.app` |
 
-[发行记录](https://github.com/Lxin111/aemeath-pet-flutter/releases) · [v0.2.9 完整源码](https://github.com/Lxin111/aemeath-pet-flutter/tree/v0.2.9) · [角色包制作指南](https://github.com/Lxin111/aemeath-pet-flutter/blob/v0.2.8/CHARACTERS.md)
+[发行记录](https://github.com/Lxin111/aemeath-pet-flutter/releases) · [v0.2.10 完整源码](https://github.com/Lxin111/aemeath-pet-flutter/tree/v0.2.10) · [角色包制作指南](https://github.com/Lxin111/aemeath-pet-flutter/blob/v0.2.8/CHARACTERS.md)
 
 ## 角色图鉴
 
