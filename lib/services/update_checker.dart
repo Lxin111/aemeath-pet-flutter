@@ -20,7 +20,7 @@ class UpdateCheckResult {
 
 class GitHubUpdateChecker {
   GitHubUpdateChecker({
-    this.owner = 'NEOLEE98',
+    this.owner = 'Lxin111',
     this.repo = 'aemeath-pet-flutter',
   });
 
