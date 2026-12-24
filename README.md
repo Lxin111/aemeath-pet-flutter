@@ -12,15 +12,15 @@
 
 选一位《鸣潮》角色陪你用电脑，或在 Android 上让几位伙伴同屏漫游。桌宠每走完一程，会停下来依次做四个动作，再去下一个地方。双击可以让它提前出发。
 
-## 下载 v0.2.8
+## 下载 v0.2.9
 
 | 平台 | 安装包 | 启动方式 |
 | :--- | :--- | :--- |
-| Android | [下载 APK](https://github.com/Lxin111/aemeath-pet-flutter/releases/download/v0.2.8/aemeath-pet-android-v0.2.8.apk) | 安装后授予悬浮窗权限，点击「启动悬浮窗」 |
-| Windows | [下载 ZIP](https://github.com/Lxin111/aemeath-pet-flutter/releases/download/v0.2.8/aemeath-pet-windows-v0.2.8.zip) | 完整解压，在解压目录中运行 `.exe` |
-| macOS | [下载 TAR.GZ](https://github.com/Lxin111/aemeath-pet-flutter/releases/download/v0.2.8/aemeath-pet-macos-v0.2.8.tar.gz) | 解压后打开 `Aemeath Pet.app` |
+| Android | [下载 APK](https://github.com/Lxin111/aemeath-pet-flutter/releases/download/v0.2.9/aemeath-pet-android-v0.2.9.apk) | 安装后授予悬浮窗权限，点击「启动悬浮窗」 |
+| Windows | [下载 EXE 安装程序](https://github.com/Lxin111/aemeath-pet-flutter/releases/download/v0.2.9/aemeath-pet-windows-v0.2.9-setup.exe) | 双击运行安装程序，按提示完成安装，从桌面快捷方式启动 |
+| macOS | [下载 v0.2.8 TAR.GZ](https://github.com/Lxin111/aemeath-pet-flutter/releases/download/v0.2.8/aemeath-pet-macos-v0.2.8.tar.gz) | v0.2.9 的 macOS 构建未完成，先继续用 v0.2.8；解压后打开 `Aemeath Pet.app` |
 
-[发行记录](https://github.com/Lxin111/aemeath-pet-flutter/releases) · [v0.2.8 完整源码](https://github.com/Lxin111/aemeath-pet-flutter/tree/v0.2.8) · [角色包制作指南](https://github.com/Lxin111/aemeath-pet-flutter/blob/v0.2.8/CHARACTERS.md)
+[发行记录](https://github.com/Lxin111/aemeath-pet-flutter/releases) · [v0.2.9 完整源码](https://github.com/Lxin111/aemeath-pet-flutter/tree/v0.2.9) · [角色包制作指南](https://github.com/Lxin111/aemeath-pet-flutter/blob/v0.2.8/CHARACTERS.md)
 
 ## 角色图鉴
 
@@ -67,9 +67,9 @@
 
 **Aemeath Pet** is a fan-made Wuthering Waves companion for Android, Windows and macOS. Choose from 11 bundled characters. Each stops to play four idle animations between trips. Denia alternates between light and dark forms on arrival.
 
-- **[Download the latest release](https://github.com/Lxin111/aemeath-pet-flutter/releases/latest)** — APK for Android, ZIP for Windows, TAR.GZ for macOS.
+- **[Download the latest release](https://github.com/Lxin111/aemeath-pet-flutter/releases/latest)** — APK for Android, EXE installer for Windows (macOS: v0.2.8 TAR.GZ).
 - **Android:** Grant “Display over other apps”, then tap **Start Overlay**. Open **Settings → Character** to switch pets or enable **Multiple pets**. Size and speed changes apply automatically. Each pet remembers its portrait and landscape positions separately.
-- **Desktop:** Extract the archive and launch the app. Use the tray or menu bar icon to open settings, show or hide the pet, and manage launch at startup.
+- **Desktop:** Run the installer and launch the app from the desktop shortcut. Use the tray or menu bar icon to open settings, show or hide the pet, and manage launch at startup.
 - **Interaction:** Drag to reposition or double-click/tap to roam. Turn off click-through to interact with the pet.
 
 ## 致谢 / Credits
