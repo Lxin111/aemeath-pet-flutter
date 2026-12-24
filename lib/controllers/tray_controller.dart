@@ -22,12 +22,10 @@ class TrayController with TrayListener {
 
   Future<void> init() async {
     trayManager.addListener(this);
-    if (Platform.isWindows || Platform.isMacOS || Platform.isLinux) {
-      _windowShownOverride = true;
-    }
     await _setIcon();
     await refresh();
     Future.delayed(const Duration(milliseconds: 300), refresh);
+    Future.delayed(const Duration(milliseconds: 1500), refresh);
   }
 
   void dispose() {
