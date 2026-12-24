@@ -39,6 +39,7 @@ class _SettingsPageState extends State<SettingsPage> {
   }
 
   Future<void> _checkForUpdates() async {
+    final navigator = Navigator.of(context, rootNavigator: true);
     showDialog<void>(
       context: context,
       barrierDismissible: false,
@@ -46,10 +47,12 @@ class _SettingsPageState extends State<SettingsPage> {
     );
 
     final result = await _updateChecker.checkForUpdates();
+    if (navigator.mounted) {
+      navigator.pop();
+    }
     if (!mounted) {
       return;
     }
-    Navigator.of(context, rootNavigator: true).pop();
 
     if (result == null) {
       ScaffoldMessenger.of(context).showSnackBar(
